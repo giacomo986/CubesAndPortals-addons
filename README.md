@@ -14,6 +14,25 @@ own, and played -- before anything is taken into the game's `mods/`. A new add-o
 |---|---|
 | [`lizard`](lizard) | The lizard man, a species for the player: made with Meshy, cubes on the robot's skeleton, a tail that wags, three styles and the robot's accessories fitted to it |
 | [`fox`](fox) | The fox man, a species for the player: made with Meshy, flat-coloured facets on the robot's skeleton, a bushy tail that wags, two styles (eye patch, quiver) and the robot's extras made to measure |
+| [`mannequin`](mannequin) | **Example.** A plain body on the robot's skeleton, already rigged, in wood colours and without clips: the starting point for a species of your own |
+| [`flatland`](flatland) | **Example.** A flat world: grass at the plaza's height, stone roads every 128 blocks with lamps, a hut of stone and glass at each crossing: the starting point for a world of your own |
+
+## Starting from an example
+
+The two examples are made to be copied: copy the folder, give it and everything named after it a
+name of your own (a-z and 0-9), and change it.
+
+- **A species** from [`mannequin`](mannequin): rename `mannequin` everywhere -- folder, `mod.conf`,
+  `init.luau`, the two `.gltf` files and the `.bin` each names -- and change the mesh in Blender
+  (import the `.gltf`; keep the armature, its bone names and the weights; export glTF with the skin
+  and without animations). The client plays the robot's clips on it by bone name. Styles, a piece
+  always worn (a tail) and fitted accessories follow the names in its `init.luau`; `fox/` and
+  `lizard/` have them all. `make_mannequin.py` makes the mannequin again from the game's robot.
+- **A world** from [`flatland`](flatland): one stage (`core.register_mapgen`) writes the whole ground,
+  then whatever you add, each thing inside one column of 32 x 32. A world add-on replaces the
+  ground, so it goes in **one world's** mods folder, not in everyone's:
+  `~/.local/share/cubes-and-portals/worlds/<world>/mods/` (or the launcher's Mods page, that
+  world). Its `init.luau` says what to change first.
 
 ## Trying one
 

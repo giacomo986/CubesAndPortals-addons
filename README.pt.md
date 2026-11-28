@@ -14,6 +14,25 @@ carregado ao lado dos mods do jogo, e jogado -- antes que algo passe para os `mo
 |---|---|
 | [`lizard`](lizard) | O homem lagarto, uma espécie para o jogador: feito com o Meshy, cubos no esqueleto do robô, uma cauda que balança, três estilos e os acessórios do robô ajustados a ele |
 | [`fox`](fox) | O homem raposa, uma espécie para o jogador: feito com o Meshy, faces de cor chapada no esqueleto do robô, uma cauda peluda que balança, dois estilos (tapa-olho, aljava) e os extras do robô feitos sob medida |
+| [`mannequin`](mannequin) | **Exemplo.** Um corpo simples no esqueleto do robô, já com rig, cor de madeira e sem animações: o ponto de partida para uma espécie sua |
+| [`flatland`](flatland) | **Exemplo.** Um mundo plano: grama na altura da praça, estradas de pedra a cada 128 blocos com postes de luz, uma cabana de pedra e vidro em cada cruzamento: o ponto de partida para um mundo seu |
+
+## Partir de um exemplo
+
+Os dois exemplos são feitos para serem copiados: copie a pasta, dê a ela e a tudo que leva o nome dela
+um nome seu (a-z e 0-9), e mude-a.
+
+- **Uma espécie** a partir de [`mannequin`](mannequin): renomeie `mannequin` em todo lugar -- pasta,
+  `mod.conf`, `init.luau`, os dois `.gltf` e o `.bin` que cada um nomeia -- e mude a malha no Blender
+  (importe o `.gltf`; mantenha a armadura, os nomes dos ossos e os pesos; exporte glTF com o skin e
+  sem animações). O cliente toca nela as animações do robô pelo nome do osso. Estilos, uma peça
+  sempre vestida (uma cauda) e acessórios sob medida seguem os nomes no seu `init.luau`; `fox/` e
+  `lizard/` têm todos. `make_mannequin.py` refaz o manequim a partir do robô do jogo.
+- **Um mundo** a partir de [`flatland`](flatland): um stage (`core.register_mapgen`) escreve todo o
+  terreno, depois o que você acrescentar, cada coisa dentro de uma coluna de 32 x 32. Um add-on de
+  mundo substitui o terreno, então vai na pasta de mods de **um** mundo, não na de todos:
+  `~/.local/share/cubes-and-portals/worlds/<mundo>/mods/` (ou a página Mods do launcher, aquele
+  mundo). O `init.luau` dele diz o que mudar primeiro.
 
 ## Testar um
 

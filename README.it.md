@@ -14,6 +14,25 @@ caricata accanto a quelle del gioco, e giocata -- prima che qualcosa passi nelle
 |---|---|
 | [`lizard`](lizard) | L'uomo lucertola, una specie per il giocatore: fatto con Meshy, cubi sullo scheletro del robot, una coda che scodinzola, tre stili e gli accessori del robot fatti su misura |
 | [`fox`](fox) | L'uomo volpe, una specie per il giocatore: fatto con Meshy, facce a colore piatto sullo scheletro del robot, una coda folta che scodinzola, due stili (benda sull'occhio, faretra) e gli accessori del robot fatti su misura |
+| [`mannequin`](mannequin) | **Esempio.** Un corpo semplice sullo scheletro del robot, già riggato, color legno e senza animazioni: il punto di partenza per una specie tua |
+| [`flatland`](flatland) | **Esempio.** Un mondo piatto: erba all'altezza della piazza, strade di pietra ogni 128 blocchi con lampioni, una casetta di pietra e vetro a ogni incrocio: il punto di partenza per un mondo tuo |
+
+## Partire da un esempio
+
+I due esempi sono fatti per essere copiati: copia la cartella, dai a lei e a tutto quello che porta il
+suo nome un nome tuo (a-z e 0-9), e cambiala.
+
+- **Una specie** da [`mannequin`](mannequin): rinomina `mannequin` ovunque -- cartella, `mod.conf`,
+  `init.luau`, i due `.gltf` e il `.bin` che ognuno nomina -- e cambia la mesh in Blender (importa il
+  `.gltf`; tieni l'armatura, i nomi delle ossa e i pesi; esporta glTF con lo skin e senza
+  animazioni). Il client ci suona le animazioni del robot per nome d'osso. Stili, un pezzo sempre
+  indossato (una coda) e accessori su misura seguono i nomi nel suo `init.luau`; `fox/` e `lizard/`
+  li hanno tutti. `make_mannequin.py` rifà il manichino dal robot del gioco.
+- **Un mondo** da [`flatland`](flatland): uno stage (`core.register_mapgen`) scrive tutto il terreno,
+  poi quello che aggiungi, ogni cosa dentro una colonna di 32 x 32. Un add-on di mondo sostituisce il
+  terreno, quindi va nella cartella delle mod di **un** mondo, non in quella di tutti:
+  `~/.local/share/cubes-and-portals/worlds/<mondo>/mods/` (o la pagina Mod del launcher, quel
+  mondo). Il suo `init.luau` dice cosa cambiare per primo.
 
 ## Provarne uno
 
