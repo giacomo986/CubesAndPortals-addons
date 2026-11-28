@@ -2,6 +2,8 @@
 
 *[Read in English](README.md) · [Leia em português](README.pt.md)*
 
+**[La guida](GUIDE.it.md)**: cosa può essere un add-on, come si fa ogni tipo e come provarlo.
+
 Add-on per [Cubes and Portals](https://github.com/giacomo986/CubesAndPortals): skin, specie e altre mod fatte fuori dal gioco.
 Stanno qui, in un repository a parte rispetto al gioco.
 
