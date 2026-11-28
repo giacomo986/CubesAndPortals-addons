@@ -52,7 +52,11 @@ lista todas as 300 funções com seus argumentos. Este guia é o mapa; aqueles s
 | `~/.local/share/cubes-and-portals/worlds/<mundo>/server.log` | o que o servidor daquele mundo disse: as mensagens e os erros de cada mod |
 
 A página **Mods** do launcher faz o mesmo com cliques: acrescenta uma pasta ou um `.cnpmod` solto na
-janela, diz do que cada mod precisa, liga e desliga, em todo lugar ou num mundo.
+janela (copiado, ou **ligado** para que cada salvamento seja visto), diz do que cada mod precisa, liga
+e desliga, em todo lugar ou num mundo. A página **Caminhos** abre essas pastas e o log, e mantém **mais
+pastas de mods** carregadas em todo mundo (`~/.cubes-and-portals/mod_paths`): solte nela este
+repositório inteiro e todo add-on daqui carrega -- menos `flatland`, desligado como vem
+(`enabled = false`) para não aplainar todo mundo. (O jogo a partir da 0.21.0-alpha.5.)
 
 ---
 
@@ -303,7 +307,8 @@ Quatro regras, de MODDING.pt.md "Gerar uma parte do mundo":
    `mapgen_core(false)` os outros mods do jogo ainda rodam os seus: desligue os que não quer
    (`off = trees, villages` no `mods.conf` do mundo) ou inicie o mundo só com seus mods (4.12).
 
-Um add-on de mundo substitui o terreno, então vai na pasta de mods de **um** mundo, não na de todos.
+Um add-on de mundo substitui o terreno, então vai na pasta de mods de **um** mundo, não na de todos;
+`flatland` vem com `enabled = false` -- ponha `true` nessa cópia.
 
 ### 4.7 Um jogo, um comando, um temporizador — a partir de [`treasure`](treasure)
 
@@ -404,7 +409,8 @@ end)
    ln -s "$PWD/meuaddon" "$HOME/.local/share/cubes-and-portals/worlds/Teste/mods/meuaddon"     # um mundo
    ```
 
-   (Ou o launcher: solte a pasta na janela, "Adicionar a".)
+   (Ou o launcher: solte a pasta em Mods, "Ligar a"; ou solte uma vez em Caminhos a pasta que tem
+   seus add-ons, e cada um carrega.)
 2. Inicie um mundo **novo** pelo menu de título (um add-on de mundo só forma colunas ainda não
    feitas). Você é o dono: o catálogo criativo (C) tem todo bloco e item, e os comandos de admin
    funcionam.
@@ -437,7 +443,7 @@ Variantes para cada tipo:
 
 | Para testar | Opções do servidor |
 |---|---|
-| um add-on de mundo | acrescente `--add-mod "$PWD/flatland"`; um `--world-file` novo a cada vez |
+| um add-on de mundo | acrescente `--add-mod "$PWD/flatland"` (antes o seu `enabled = true`); um `--world-file` novo a cada vez |
 | um mundo só com seus mods | `--no-plaza --mods "$PWD/island/mods" --add-mod $GAME/mods/portal` |
 | uma peça do kart | `--mods $GAME/games/track/mods --textures $GAME/games/track/textures --add-mod "$PWD/kartflag"`, depois `/garage` num kart |
 | uma espécie | o servidor como acima com `--add-mod "$PWD/mannequin"`; o cliente com `--addon-species mannequin` (ou escolha-a na página da aparência) |

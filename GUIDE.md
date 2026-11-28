@@ -52,7 +52,11 @@ lists all 300 functions with their arguments. This guide is the map; those are t
 | `~/.local/share/cubes-and-portals/worlds/<world>/server.log` | what that world's server said: every mod's messages and errors |
 
 The launcher's **Mods** page does the same with clicks: it adds a folder or a `.cnpmod` dropped on
-its window, lists what each mod needs, turns them on and off, everywhere or in one world.
+its window (copied, or **linked** so every save is seen), lists what each mod needs, turns them on
+and off, everywhere or in one world. Its **Paths** page opens these folders and the log, and keeps
+**more folders of mods** loaded in every world (`~/.cubes-and-portals/mod_paths`): drop this whole
+repository on it and every add-on here loads -- `flatland` excepted, which is off as it comes
+(`enabled = false`) so it does not flatten every world. (The game from 0.21.0-alpha.5 on.)
 
 ---
 
@@ -303,7 +307,8 @@ Four rules, from MODDING.md "Generating a part of the world":
    other mods still run theirs: turn off the ones you do not want (`off = trees, villages` in the
    world's `mods.conf`) or start the world with only your mods (4.12).
 
-A world add-on replaces the ground, so it goes in **one world's** mods folder, not in everyone's.
+A world add-on replaces the ground, so it goes in **one world's** mods folder, not in everyone's;
+`flatland` comes with `enabled = false` -- set it to `true` in that copy.
 
 ### 4.7 A game, a command, a timer — from [`treasure`](treasure)
 
@@ -400,7 +405,8 @@ end)
    ln -s "$PWD/myaddon" "$HOME/.local/share/cubes-and-portals/worlds/Test/mods/myaddon"   # one world
    ```
 
-   (Or the launcher: drop the folder on its window, "Add to".)
+   (Or the launcher: drop the folder on Mods, "Link to"; or drop the folder holding your add-ons on
+   Paths, once, and every add-on in it loads.)
 2. Start a **new** world from the title screen (a world add-on only shapes columns not made yet).
    You are its owner: the creative catalogue (C) has every block and item, and admin commands work.
 3. Look in the log: `mod 'myaddon' 0.1.0 (api 1) loaded`, then your `print` and `core.log` lines as
@@ -432,7 +438,7 @@ Variants for each kind:
 
 | To try | Server flags |
 |---|---|
-| a world add-on | add `--add-mod "$PWD/flatland"`; a fresh `--world-file` each time |
+| a world add-on | add `--add-mod "$PWD/flatland"` (its `enabled = true` first); a fresh `--world-file` each time |
 | a world with your mods only | `--no-plaza --mods "$PWD/island/mods" --add-mod $GAME/mods/portal` |
 | a kart part | `--mods $GAME/games/track/mods --textures $GAME/games/track/textures --add-mod "$PWD/kartflag"`, then `/garage` in a kart |
 | a species | the server as above with `--add-mod "$PWD/mannequin"`; the client with `--addon-species mannequin` (or pick it on the look page) |

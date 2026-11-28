@@ -52,7 +52,11 @@ elenca tutte le 300 funzioni con i loro argomenti. Questa guida è la mappa; que
 | `~/.local/share/cubes-and-portals/worlds/<mondo>/server.log` | cosa ha detto il server di quel mondo: i messaggi e gli errori di ogni mod |
 
 La pagina **Mod** del launcher fa lo stesso coi clic: aggiunge una cartella o un `.cnpmod` lasciato
-cadere sulla finestra, dice cosa serve a ogni mod, le accende e le spegne, ovunque o in un mondo.
+cadere sulla finestra (copiato, o **collegato** così ogni salvataggio si vede), dice cosa serve a ogni
+mod, le accende e le spegne, ovunque o in un mondo. La sua pagina **Percorsi** apre queste cartelle e
+il log, e tiene **altre cartelle di mod** caricate in ogni mondo (`~/.cubes-and-portals/mod_paths`):
+trascinaci tutto questo repository e ogni add-on qui si carica -- tranne `flatland`, spento com'è
+(`enabled = false`) perché non appiattisca ogni mondo. (Il gioco da 0.21.0-alpha.5 in poi.)
 
 ---
 
@@ -309,7 +313,7 @@ Quattro regole, da MODDING.it.md "Generare una parte del mondo":
    (`off = trees, villages` nel `mods.conf` del mondo) o avvia il mondo con le sole tue mod (4.12).
 
 Un add-on di mondo sostituisce il terreno, quindi va nella cartella delle mod di **un** mondo, non in
-quella di tutti.
+quella di tutti; `flatland` arriva con `enabled = false` -- mettilo a `true` in quella copia.
 
 ### 4.7 Un gioco, un comando, un timer — da [`treasure`](treasure)
 
@@ -411,7 +415,8 @@ end)
    ln -s "$PWD/mioaddon" "$HOME/.local/share/cubes-and-portals/worlds/Prova/mods/mioaddon"     # un mondo
    ```
 
-   (O il launcher: lascia cadere la cartella sulla finestra, "Aggiungi a".)
+   (O il launcher: lascia cadere la cartella su Mod, "Collega a"; o lascia cadere una volta sola su
+   Percorsi la cartella che contiene i tuoi add-on, e ognuno si carica.)
 2. Avvia un mondo **nuovo** dal menù del titolo (un add-on di mondo forma solo le colonne non ancora
    fatte). Ne sei il proprietario: il catalogo creativo (C) ha ogni blocco e oggetto, e i comandi
    admin funzionano.
@@ -445,7 +450,7 @@ Varianti per ogni tipo:
 
 | Per provare | Opzioni del server |
 |---|---|
-| un add-on di mondo | aggiungi `--add-mod "$PWD/flatland"`; un `--world-file` nuovo ogni volta |
+| un add-on di mondo | aggiungi `--add-mod "$PWD/flatland"` (prima il suo `enabled = true`); un `--world-file` nuovo ogni volta |
 | un mondo con le sole tue mod | `--no-plaza --mods "$PWD/island/mods" --add-mod $GAME/mods/portal` |
 | un pezzo del kart | `--mods $GAME/games/track/mods --textures $GAME/games/track/textures --add-mod "$PWD/kartflag"`, poi `/garage` in un kart |
 | una specie | il server come sopra con `--add-mod "$PWD/mannequin"`; il client con `--addon-species mannequin` (o sceglila nella pagina dell'aspetto) |
