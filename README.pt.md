@@ -16,10 +16,18 @@ carregado ao lado dos mods do jogo, e jogado -- antes que algo passe para os `mo
 | [`fox`](fox) | O homem raposa, uma espécie para o jogador: feito com o Meshy, faces de cor chapada no esqueleto do robô, uma cauda peluda que balança, dois estilos (tapa-olho, aljava) e os extras do robô feitos sob medida |
 | [`mannequin`](mannequin) | **Exemplo.** Um corpo simples no esqueleto do robô, já com rig, cor de madeira e sem animações: o ponto de partida para uma espécie sua |
 | [`flatland`](flatland) | **Exemplo.** Um mundo plano: grama na altura da praça, estradas de pedra a cada 128 blocos com postes de luz, uma cabana de pedra e vidro em cada cruzamento: o ponto de partida para um mundo seu |
+| [`decor`](decor) | **Exemplo.** Blocos próprios: tijolos, ladrilhos, uma lanterna, uma mesa e um vaso, cada um com sua imagem ao lado do mod, e receitas |
+| [`mossling`](mossling) | **Exemplo.** Uma criatura: um modelo feito no Blender com suas animações (`death` incluída) e um tipo que sai no escuro e morde |
+| [`tape`](tape) | **Exemplo.** Um item: uma trena com sua imagem, uma receita e o que um clique direito com ela faz |
+| [`treasure`](treasure) | **Exemplo.** Um minijogo: `/hunt` esconde um baú perto de você e diz quente ou frio até você abri-lo |
+| [`pastel`](pastel) | **Exemplo.** Um pacote de texturas: os blocos básicos em tons pastel (não um mod: uma pasta de imagens) |
+| [`kartflag`](kartflag) | **Exemplo.** Uma peça do kart: uma bandeira num mastro, escolhida na garagem da pista como asa |
+| [`fountain`](fountain) | **Exemplo.** Um som: um bloco de fonte com água borbulhando, o som feito por um script |
+| [`island`](island) | **Exemplo.** Uma sala: uma ilha flutuando no céu, um mundo que o servidor inicia pelo seu arquivo de salas |
 
 ## Partir de um exemplo
 
-Os dois exemplos são feitos para serem copiados: copie a pasta, dê a ela e a tudo que leva o nome dela
+Os exemplos são feitos para serem copiados: copie a pasta, dê a ela e a tudo que leva o nome dela
 um nome seu (a-z e 0-9), e mude-a.
 
 - **Uma espécie** a partir de [`mannequin`](mannequin): renomeie `mannequin` em todo lugar -- pasta,
@@ -33,6 +41,36 @@ um nome seu (a-z e 0-9), e mude-a.
   mundo substitui o terreno, então vai na pasta de mods de **um** mundo, não na de todos:
   `~/.local/share/cubes-and-portals/worlds/<mundo>/mods/` (ou a página Mods do launcher, aquele
   mundo). O `init.luau` dele diz o que mudar primeiro.
+- **Blocos** a partir de [`decor`](decor): `core.register_node`, e uma imagem `<mod>_<bloco>.png`
+  (32 x 32) ao lado do `init.luau`; `_top`, `_bottom`, `_side` dão a uma face a sua. `core.node_box`
+  faz uma forma que não é um cubo. `make_textures.py` as desenha. Imagens ao lado de um mod precisam
+  do jogo a partir da 0.21.0-alpha.5; antes, seus blocos ficam na sua cor.
+- **Uma criatura** a partir de [`mossling`](mossling): um modelo com as animações que o motor toca
+  pelo nome (`idle`, `walk`, `run`, `attack` ou `shoot`, e sempre `death`), depois
+  `core.register_mob`. `make_mossling.py` o constrói no Blender com as ajudas do jogo.
+- **Um item** a partir de [`tape`](tape): `core.register_item`, uma imagem pelo nome, uma receita, e
+  `core:used` para um clique direito com ele na mão.
+- **Um minijogo** a partir de [`treasure`](treasure): um comando, o tick, palavras na tela, um prêmio.
+- **Um pacote de texturas** a partir de [`pastel`](pastel): uma pasta de imagens com os nomes dos
+  blocos. Não é um mod: `cnp_client --textures <jogo>/assets/textures --textures pastel`, e **F7**
+  passa de um pacote ao seguinte enquanto você joga.
+- **Uma peça do kart** a partir de [`kartflag`](kartflag): um modelo no esqueleto do kart,
+  anunciado à garagem da pista com `track_game:kart_part` (peça `wheel`, `nose`, `pods`, `pipes` ou
+  `wing`). Precisa do jogo a partir da 0.21.0-alpha.5.
+- **Um som** a partir de [`fountain`](fountain): um `.ogg` ao lado do mod, tocado uma vez por
+  `core.play_sound` ou mantido em volta por `core.sound_loop`. `make_sound.py` o faz em Python puro e
+  ffmpeg.
+- **Uma sala** a partir de [`island`](island): um mundo próprio num servidor de várias salas,
+  iniciado pelo arquivo de salas do servidor. Uma seção como esta nele, depois um portal entre salas
+  (`portal:frame`, docs/ADMIN.pt.md do jogo) ou `/go island` leva até lá:
+
+  ```
+  [room island]
+  world-file worlds/island.world
+  no-plaza
+  mods /caminho/CubesAndPortals-addons/island/mods
+  add-mod /caminho/CubesAndPortals/mods/portal
+  ```
 
 ## Testar um
 

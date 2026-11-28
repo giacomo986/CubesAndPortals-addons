@@ -16,10 +16,18 @@ own, and played -- before anything is taken into the game's `mods/`. A new add-o
 | [`fox`](fox) | The fox man, a species for the player: made with Meshy, flat-coloured facets on the robot's skeleton, a bushy tail that wags, two styles (eye patch, quiver) and the robot's extras made to measure |
 | [`mannequin`](mannequin) | **Example.** A plain body on the robot's skeleton, already rigged, in wood colours and without clips: the starting point for a species of your own |
 | [`flatland`](flatland) | **Example.** A flat world: grass at the plaza's height, stone roads every 128 blocks with lamps, a hut of stone and glass at each crossing: the starting point for a world of your own |
+| [`decor`](decor) | **Example.** Blocks of their own: bricks, tiles, a lantern, a table and a pot, each with its picture beside the mod, and recipes |
+| [`mossling`](mossling) | **Example.** A creature: a model made in Blender with its clips (`death` included) and a kind that comes out in the dark and bites |
+| [`tape`](tape) | **Example.** An item: a measuring tape with its picture, a recipe and what a right click with it does |
+| [`treasure`](treasure) | **Example.** A minigame: `/hunt` hides a chest near you and says warmer or colder until you open it |
+| [`pastel`](pastel) | **Example.** A texture pack: the basic blocks in pastel tones (not a mod: a folder of pictures) |
+| [`kartflag`](kartflag) | **Example.** A kart part: a flag on a pole, picked in the track's garage as a wing |
+| [`fountain`](fountain) | **Example.** A sound: a fountain block with water babbling in it, the sound made by a script |
+| [`island`](island) | **Example.** A room: one island floating in the sky, a world a server starts from its rooms file |
 
 ## Starting from an example
 
-The two examples are made to be copied: copy the folder, give it and everything named after it a
+The examples are made to be copied: copy the folder, give it and everything named after it a
 name of your own (a-z and 0-9), and change it.
 
 - **A species** from [`mannequin`](mannequin): rename `mannequin` everywhere -- folder, `mod.conf`,
@@ -33,6 +41,36 @@ name of your own (a-z and 0-9), and change it.
   ground, so it goes in **one world's** mods folder, not in everyone's:
   `~/.local/share/cubes-and-portals/worlds/<world>/mods/` (or the launcher's Mods page, that
   world). Its `init.luau` says what to change first.
+- **Blocks** from [`decor`](decor): `core.register_node`, and a picture `<mod>_<block>.png` (32 x 32)
+  beside `init.luau`; `_top`, `_bottom`, `_side` give a face its own. `core.node_box` makes a shape
+  that is not a cube. `make_textures.py` draws them. Pictures beside a mod need the game from
+  0.21.0-alpha.5 on; before, its blocks are their colour.
+- **A creature** from [`mossling`](mossling): a model with the clips the engine plays by name
+  (`idle`, `walk`, `run`, `attack` or `shoot`, and always `death`), then `core.register_mob`.
+  `make_mossling.py` builds it in Blender with the game's helpers.
+- **An item** from [`tape`](tape): `core.register_item`, a picture by its name, a recipe, and
+  `core:used` for a right click with it in hand.
+- **A minigame** from [`treasure`](treasure): a command, the tick, words on the screen, a prize.
+- **A texture pack** from [`pastel`](pastel): a folder of pictures named after the blocks. Not a
+  mod: `cnp_client --textures <game>/assets/textures --textures pastel`, and **F7** goes from one
+  pack to the next while you play.
+- **A kart part** from [`kartflag`](kartflag): a model on the kart's rig, announced to the track's
+  garage with `track_game:kart_part` (part `wheel`, `nose`, `pods`, `pipes` or `wing`). Needs the
+  game from 0.21.0-alpha.5 on.
+- **A sound** from [`fountain`](fountain): an `.ogg` beside the mod, played once by
+  `core.play_sound` or kept going by `core.sound_loop`. `make_sound.py` makes it in pure Python
+  and ffmpeg.
+- **A room** from [`island`](island): a world of its own on a server of several rooms, started
+  from the server's rooms file. A section like this one in it, then a portal between rooms
+  (`portal:frame`, docs/ADMIN.md in the game) or `/go island` leads there:
+
+  ```
+  [room island]
+  world-file worlds/island.world
+  no-plaza
+  mods /path/to/CubesAndPortals-addons/island/mods
+  add-mod /path/to/CubesAndPortals/mods/portal
+  ```
 
 ## Trying one
 

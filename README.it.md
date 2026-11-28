@@ -16,10 +16,18 @@ caricata accanto a quelle del gioco, e giocata -- prima che qualcosa passi nelle
 | [`fox`](fox) | L'uomo volpe, una specie per il giocatore: fatto con Meshy, facce a colore piatto sullo scheletro del robot, una coda folta che scodinzola, due stili (benda sull'occhio, faretra) e gli accessori del robot fatti su misura |
 | [`mannequin`](mannequin) | **Esempio.** Un corpo semplice sullo scheletro del robot, già riggato, color legno e senza animazioni: il punto di partenza per una specie tua |
 | [`flatland`](flatland) | **Esempio.** Un mondo piatto: erba all'altezza della piazza, strade di pietra ogni 128 blocchi con lampioni, una casetta di pietra e vetro a ogni incrocio: il punto di partenza per un mondo tuo |
+| [`decor`](decor) | **Esempio.** Blocchi propri: mattoni, piastrelle, una lanterna, un tavolo e un vaso, ognuno con la sua immagine accanto alla mod, e le ricette |
+| [`mossling`](mossling) | **Esempio.** Una creatura: un modello fatto in Blender con le sue animazioni (`death` compresa) e un tipo che esce al buio e morde |
+| [`tape`](tape) | **Esempio.** Un oggetto: un metro con la sua immagine, una ricetta e cosa fa un clic destro |
+| [`treasure`](treasure) | **Esempio.** Un minigioco: `/hunt` nasconde un forziere vicino a te e dice fuocherello o acqua finché non lo apri |
+| [`pastel`](pastel) | **Esempio.** Un texture pack: i blocchi base in toni pastello (non una mod: una cartella di immagini) |
+| [`kartflag`](kartflag) | **Esempio.** Un pezzo del kart: una bandiera su un'asta, da scegliere nel garage della pista come alettone |
+| [`fountain`](fountain) | **Esempio.** Un suono: un blocco fontana con l'acqua che gorgoglia, il suono fatto da uno script |
+| [`island`](island) | **Esempio.** Una stanza: un'isola sospesa nel cielo, un mondo che il server avvia dal suo rooms file |
 
 ## Partire da un esempio
 
-I due esempi sono fatti per essere copiati: copia la cartella, dai a lei e a tutto quello che porta il
+Gli esempi sono fatti per essere copiati: copia la cartella, dai a lei e a tutto quello che porta il
 suo nome un nome tuo (a-z e 0-9), e cambiala.
 
 - **Una specie** da [`mannequin`](mannequin): rinomina `mannequin` ovunque -- cartella, `mod.conf`,
@@ -33,6 +41,36 @@ suo nome un nome tuo (a-z e 0-9), e cambiala.
   terreno, quindi va nella cartella delle mod di **un** mondo, non in quella di tutti:
   `~/.local/share/cubes-and-portals/worlds/<mondo>/mods/` (o la pagina Mod del launcher, quel
   mondo). Il suo `init.luau` dice cosa cambiare per primo.
+- **Blocchi** da [`decor`](decor): `core.register_node`, e un'immagine `<mod>_<blocco>.png` (32 x 32)
+  accanto a `init.luau`; `_top`, `_bottom`, `_side` danno a una faccia la sua. `core.node_box` fa una
+  forma che non è un cubo. `make_textures.py` le disegna. Le immagini accanto a una mod vogliono il
+  gioco da 0.21.0-alpha.5 in poi; prima i suoi blocchi sono del loro colore.
+- **Una creatura** da [`mossling`](mossling): un modello con le animazioni che il motore suona per
+  nome (`idle`, `walk`, `run`, `attack` o `shoot`, e sempre `death`), poi `core.register_mob`.
+  `make_mossling.py` lo costruisce in Blender con gli aiuti del gioco.
+- **Un oggetto** da [`tape`](tape): `core.register_item`, un'immagine col suo nome, una ricetta, e
+  `core:used` per un clic destro con l'oggetto in mano.
+- **Un minigioco** da [`treasure`](treasure): un comando, il tick, parole sullo schermo, un premio.
+- **Un texture pack** da [`pastel`](pastel): una cartella di immagini coi nomi dei blocchi. Non è
+  una mod: `cnp_client --textures <gioco>/assets/textures --textures pastel`, e **F7** passa da un
+  pack all'altro mentre giochi.
+- **Un pezzo del kart** da [`kartflag`](kartflag): un modello sullo scheletro del kart, annunciato
+  al garage della pista con `track_game:kart_part` (pezzo `wheel`, `nose`, `pods`, `pipes` o
+  `wing`). Serve il gioco da 0.21.0-alpha.5 in poi.
+- **Un suono** da [`fountain`](fountain): un `.ogg` accanto alla mod, suonato una volta da
+  `core.play_sound` o tenuto in giro da `core.sound_loop`. `make_sound.py` lo fa in Python puro e
+  ffmpeg.
+- **Una stanza** da [`island`](island): un mondo suo su un server di più stanze, avviato dal rooms
+  file del server. Una sezione come questa lì dentro, poi un portale fra stanze (`portal:frame`,
+  docs/ADMIN.it.md del gioco) o `/go island` ci porta:
+
+  ```
+  [room island]
+  world-file worlds/island.world
+  no-plaza
+  mods /percorso/CubesAndPortals-addons/island/mods
+  add-mod /percorso/CubesAndPortals/mods/portal
+  ```
 
 ## Provarne uno
 
