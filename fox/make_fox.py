@@ -1,14 +1,14 @@
 # The fox man, a player body from Meshy (meshy/concept.png and meshy/fox.glb
 # beside this file: tools/meshy_generate.py image, smart topology, an A-pose,
 # 12486 triangles in sixteen separate pieces with a texture), on the robot's
-# own skeleton. An add-on, not the game's (mod.conf, init.luau here). From the
-# checkout's top:
+# own skeleton. An add-on, not the game's (mod.conf, init.luau here). From this
+# repository's top, with the game checked out at $CNP_GAME:
 #
-#   flatpak run org.blender.Blender --background --python "$PWD/contrib/fox/make_fox.py"
+#   flatpak run --env=CNP_GAME="$CNP_GAME" org.blender.Blender --background --python "$PWD/fox/make_fox.py"
 #
 # Meshy made it of pieces that are not joined -- the legs with the hips, each
 # arm with its glove, the vest, the belt, the head, each ear, the tail -- so
-# each is brought onto the robot's joints whole, as contrib/lizard's parts
+# each is brought onto the robot's joints whole, as lizard's parts
 # are: the body grown about the hips until the shoulders are at the robot's
 # height (and a little wider, the shoulders out to the robot's), each arm
 # turned down from the A-pose about its shoulder, stretched to the robot's
@@ -53,7 +53,9 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(HERE, "..", "..")
+# The game's checkout (its tools and its robot): CNP_GAME, else a
+# "CubesAndPortals" beside this repository.
+ROOT = os.environ.get("CNP_GAME", os.path.join(HERE, "..", "..", "CubesAndPortals"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))   # the game's own tools, for the rig and the export
 from make_robot_extras import MATS as EXTRA_MATS, P, extras, material  # noqa: E402
 from make_species import ARM_BONES, TO_ARMS, blurred, build, export, fresh, keep_tools  # noqa: E402

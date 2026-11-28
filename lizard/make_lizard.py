@@ -1,9 +1,9 @@
 # The lizard man, a player body from Meshy (meshy/lizard.glb, beside this
 # file and not in the repository: image-to-3D in high detail with a texture,
 # one mesh of 336792 triangles), on the robot's own skeleton. An add-on, not
-# the game's (mod.conf, init.luau here). From the checkout's top:
+# the game's (mod.conf, init.luau here). From this repository's top, with the game checked out at $CNP_GAME:
 #
-#   flatpak run org.blender.Blender --background --python "$PWD/contrib/lizard/make_lizard.py"
+#   flatpak run --env=CNP_GAME="$CNP_GAME" org.blender.Blender --background --python "$PWD/lizard/make_lizard.py"
 #
 # Meshy drew it as if of small cubes, but its mesh is not: no face is flat, the
 # arms stand out in an A-pose and the pattern of its scales is only in the
@@ -45,7 +45,9 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(HERE, "..", "..")
+# The game's checkout (its tools and its robot): CNP_GAME, else a
+# "CubesAndPortals" beside this repository.
+ROOT = os.environ.get("CNP_GAME", os.path.join(HERE, "..", "..", "CubesAndPortals"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))   # the game's own tools, for the rig and the export
 from make_robot_extras import MATS as EXTRA_MATS, extras, material  # noqa: E402
 from make_species import ARM_BONES, TO_ARMS, build, export, fresh, keep_tools  # noqa: E402

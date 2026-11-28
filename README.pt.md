@@ -1,11 +1,14 @@
-# Add-ons
+# Add-ons de Cubes and Portals
 
 *[Read in English](README.md) · [Leggi in italiano](README.it.md)*
 
+Add-ons para [Cubes and Portals](https://github.com/giacomo986/CubesAndPortals): skins, espécies e outros mods feitos fora do jogo.
+Ficam aqui, num repositório próprio, separado do jogo.
+
 O que está aqui **não faz parte do jogo**: nenhum mundo carrega isto se um jogador não instalar.
-Cada pasta é um mod feito do jeito que alguém de fora do projeto mandaria um, guardado no
-repositório para testar o caminho das contribuições -- instalado na pasta de mods do jogador,
-carregado ao lado dos mods do jogo, e jogado -- antes que algo passe para `mods/`.
+Cada pasta é um mod feito do jeito que alguém de fora do projeto mandaria um, guardado aqui
+para testar o caminho das contribuições -- instalado na pasta de mods do jogador,
+carregado ao lado dos mods do jogo, e jogado -- antes que algo passe para os `mods/` do jogo. Um add-on novo é uma pasta aqui, com uma linha na tabela abaixo.
 
 | Add-on | O que é |
 |---|---|
@@ -21,10 +24,10 @@ Coloque-o na pasta de mods do jogador, `~/.cubes-and-portals/mods` (Windows:
 - enquanto você trabalha nele, um link, para ver cada mudança na hora:
 
   ```sh
-  ln -s "$PWD/contrib/lizard" ~/.cubes-and-portals/mods/lizard
+  ln -s "$PWD/lizard" ~/.cubes-and-portals/mods/lizard
   ```
 
-Depois inicie um mundo pelo menu de título, ou `tools/track.sh`: os dois passam os mods do jogador
+Depois inicie um mundo pelo menu de título, ou `tools/track.sh` do jogo: os dois passam os mods do jogador
 para o sandbox e os salões de bolso, e um add-on cujo `mod.conf` diz `rooms = all` para todas as
 salas do servidor. Uma espécie aparece na página de aparência (Personagem) depois das do jogo. Para
 tirá-lo, apague o link ou a cópia ("Remover" na página de mods do launcher), ou desligue-o para um
@@ -32,11 +35,11 @@ mundo na página de mods dele.
 
 ## O que é um add-on
 
-Um mod como qualquer outro ([docs/MODDING.pt.md](../docs/MODDING.pt.md)): uma pasta com `mod.conf` e
+Um mod como qualquer outro ([docs/MODDING.pt.md](https://github.com/giacomo986/CubesAndPortals/blob/main/docs/MODDING.pt.md)): uma pasta com `mod.conf` e
 `init.luau`, seus arquivos ao lado, nada fora da pasta. Uma espécie para o jogador é um corpo
 `robot:robot_<nome>` e seus braços em primeira pessoa `robot:robot_<nome>_arms`, com `rooms = all`
 para que seja desenhada em todo mundo; seus estilos, a peça que ela sempre usa e a sua versão dos
-acessórios seguem os mesmos nomes ([docs/MODDING.pt.md](../docs/MODDING.pt.md), "As cores e os
+acessórios seguem os mesmos nomes ([docs/MODDING.pt.md](https://github.com/giacomo986/CubesAndPortals/blob/main/docs/MODDING.pt.md), "As cores e os
 acessórios do jogador").
 
 O que o fez -- um script do Blender, uma fonte do Meshy -- também pode ficar na pasta dele. Uma
