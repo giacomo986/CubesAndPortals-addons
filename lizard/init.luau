@@ -6,7 +6,7 @@
 -- those names, the client offers it on the look page after the game's own and
 -- draws whoever picked it with it (src/client/main.cpp, addon_seen). Neither
 -- carries clips: the client plays the player model's on them (borrow_clips).
--- Made by make_lizard.py, beside this file.
+-- Made by make_lizard.py, beside this file, and what he wears by make_wear.py.
 local function model(name: string)
     core.register_model("robot:" .. name, name .. ".gltf")
 end
@@ -19,7 +19,34 @@ model("robot_lizard_worn")
 model("robot_lizard_hat_crest")
 model("robot_lizard_style_frill")
 model("robot_lizard_style_spikes")
--- The robot's extras, fitted to its head and neck.
+-- The spikes are down his back and the frill round his neck: a helmet hides a
+-- style, but for its "_bare".
+for _, style in ipairs({ "frill", "spikes" }) do
+    core.register_model(`robot:robot_lizard_style_{style}_bare`, `robot_lizard_style_{style}.gltf`)
+end
+-- What he wears, in cubes and to his measure (make_wear.py): the robot's extras,
 for _, extra in ipairs({ "cap", "tophat", "headphones", "scarf", "bowtie", "medal" }) do
     model("robot_lizard_" .. extra)
 end
+-- and "<a worn thing's model>_lizard" where this world has that thing, once every
+-- mod is loaded and can be asked for: no room is sent another's.
+local function fitted(name: string, file: string)
+    if core.model_id(name) ~= 0 then
+        core.register_model(name .. "_lizard", file .. "_lizard.gltf")
+    end
+end
+core.event.on("core:world_ready", function()
+    for _, material in ipairs({ "wood", "copper", "gold", "iron", "diamond" }) do
+        for _, piece in ipairs({ "helmet", "chestplate", "leggings", "boots" }) do
+            fitted(`armor:{material}_{piece}`, `{material}_{piece}`)
+        end
+    end
+    for _, pack in ipairs({ "jetpack", "backpack", "armpack" }) do
+        fitted(`{pack}:{pack}`, pack)
+    end
+    for _, base in ipairs({ "cap", "helm", "great_helm", "hood", "quilted_armor", "leather_armor", "chain_mail",
+                            "plate_mail", "leather_gloves", "chain_gloves", "gauntlets", "boots", "chain_boots",
+                            "greaves", "sash", "belt", "heavy_belt", "amulet" }) do
+        fitted(`arpg_core:gear_{base}`, `gear_{base}`)
+    end
+end)

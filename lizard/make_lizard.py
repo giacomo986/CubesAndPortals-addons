@@ -31,8 +31,7 @@
 #   robot_lizard_hat_crest    the styles: a crest (a hat: a cap goes on instead),
 #   robot_lizard_style_frill  a frill round the neck
 #   robot_lizard_style_spikes and spikes down the back
-#   robot_lizard_<extra>      the robot's six extras, measured onto its head and neck
-# and views of them at rest to build/look/lizard_*.png.
+# What it wears is make_wear.py's, run after this. And views of them at rest to build/look/lizard_*.png.
 import math
 import os
 import sys
@@ -49,8 +48,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # "CubesAndPortals" beside this repository.
 ROOT = os.environ.get("CNP_GAME", os.path.join(HERE, "..", "..", "CubesAndPortals"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))   # the game's own tools, for the rig and the export
-from make_robot_extras import MATS as EXTRA_MATS, extras, material  # noqa: E402
-from make_species import ARM_BONES, TO_ARMS, build, export, fresh, keep_tools  # noqa: E402
+from make_robot_extras import material  # noqa: E402
+from make_species import ARM_BONES, TO_ARMS, export, fresh, keep_tools  # noqa: E402
 
 GAME = os.path.join(ROOT, "mods", "robot")   # the robot it is made on
 OUT = HERE
@@ -248,6 +247,7 @@ def cubes(tris, label, bones):
                         name = ("thigh" if c.z > R_KNEE else "shin" if c.z > R_ANKLE else "foot") + "_" + "LR"[k - 3]
                     bone[i, j, kk] = BONE_NAMES.index(name)
         print(f"{PARTS[k]}: {int(m.sum())} triangles")
+    one_piece(bone)
     tail = links(bone, lo)
     fists(bone, lo)
     print(f"{int((bone >= 0).sum())} cubes of {CELL * 100:g} cm in a grid of {tuple(size)}")
@@ -306,6 +306,40 @@ def links(bone, lo):
         parent = f"wag_{n + 1}"
     print(f"tail: {len(cells)} cubes, {root:.2f} to {tip:.2f} m back, links at", [round(j[2][1], 2) for j in joints])
     return joints
+
+
+def one_piece(bone):
+    """Each limb kept to its biggest piece of touching cubes: a scrap of an
+    arm's triangles near the body (Meshy's fingers by the thighs) made a cube
+    or two between the hands, alone in the air and swinging with the forearm."""
+    limbs = [[f"{p}_{s}" for p in ("upper_arm", "forearm", "hand")] for s in "LR"]   # an arm, then a leg
+    limbs += [[f"{p}_{s}" for p in ("thigh", "shin", "foot")] for s in "LR"]
+    for limb in limbs:
+        mask = np.isin(bone, [BONE_NAMES.index(n) for n in limb])
+        piece = np.zeros(bone.shape, np.int32)
+        sizes = [0]
+        for start in map(tuple, np.argwhere(mask)):
+            if piece[start]:
+                continue
+            sizes.append(0)
+            piece[start] = len(sizes) - 1
+            todo = [start]
+            while todo:
+                c = todo.pop()
+                sizes[-1] += 1
+                for a in range(3):
+                    for d in (-1, 1):
+                        n = list(c)
+                        n[a] += d
+                        n = tuple(n)
+                        if 0 <= n[a] < bone.shape[a] and mask[n] and not piece[n]:
+                            piece[n] = piece[start]
+                            todo.append(n)
+        keep = int(np.argmax(sizes))
+        stray = mask & (piece != keep)
+        if stray.any():
+            print(f"{'arm' if 'arm' in limb[0] else 'leg'} {limb[0][-1]}: {int(stray.sum())} cubes apart from it, left out")
+        bone[stray] = -1
 
 
 def fists(bone, lo):
@@ -448,9 +482,6 @@ def rigged(path, joints=()):
             b.parent = rig.data.edit_bones[parent]
         bpy.ops.object.mode_set(mode="OBJECT")
     materials()
-    for k, (rgb, metal, rough) in EXTRA_MATS.items():
-        if k not in MATS:
-            material(k, rgb, metal, rough)
     return rig, tools
 
 
@@ -520,40 +551,6 @@ def piece_grid(cells, shape):
     return bone, {(a, sg): mat for a in range(3) for sg in (1, -1)}
 
 
-def wears(bone, lo):
-    """Where the lizard wears the robot's extras (make_robot_extras.py says
-    what each number is), measured off its cubes at rest."""
-    head = BONE_NAMES.index("head")
-    body = (bone >= 0) & ~np.isin(bone, WAG)
-    cells = np.argwhere(bone == head)
-    pts = centre(lo, cells)
-    top = pts[:, 2].max() + CELL / 2
-    skull = pts[pts[:, 2] > top - 3 * CELL]   # its top three layers
-    sx = np.abs(skull[:, 0]).max() + CELL / 2
-    sy0, sy1 = skull[:, 1].min() - CELL / 2, skull[:, 1].max() + CELL / 2
-    sy = (sy0 + sy1) / 2
-    mid = pts[np.abs(pts[:, 2] - (top - 0.12)) < CELL]
-    ex = np.abs(mid[:, 0]).max() + CELL / 2
-
-    def layer(z):
-        kk = int(np.floor(z / CELL - lo[2]))
-        return centre(lo, np.c_[np.argwhere(body[:, :, kk]), np.full(int(body[:, :, kk].sum()), kk)])
-    nz = HEAD_Z - 0.02
-    n = layer(nz)
-    bz = nz - 0.06
-    mz = nz - 0.17
-    return dict(
-        cap=dict(c=(0.0, sy), z=top - 0.045, rx=sx + 0.012, ry=(sy1 - sy0) / 2 + 0.012, h=0.1),
-        hat=dict(c=(0.0, sy), z=top - 0.01, r=0.8 * min(sx, (sy1 - sy0) / 2), h=0.24),
-        ears=dict(x=ex, y=sy, z=top - 0.12, top=top + 0.03, cup=0.8, mic=0.17),
-        neck=dict(y=float(n[:, 1].mean()), z=nz, rx=float(np.abs(n[:, 0]).max()) + CELL / 2 + 0.02,
-                  ry=(n[:, 1].max() - n[:, 1].min()) / 2 + CELL / 2 + 0.02, tube=0.04, lean=6),
-        bow=dict(y=float(layer(bz)[:, 1].max()) + CELL / 2 + 0.01, z=bz, s=0.85),
-        medal=dict(x=-0.09, y=float(layer(mz)[np.abs(layer(mz)[:, 0] + 0.09) < CELL][:, 1].max()) + CELL / 2 + 0.006,
-                   z=mz, lean=0),
-    )
-
-
 HEAD_Z = 0.0   # the robot's head joint's height, set in main
 
 
@@ -604,20 +601,8 @@ def main():
         export(rig, [ob], os.path.join(OUT, f"{NAME}_{kind}_{style}.gltf"))
         made.append(f"{NAME}_{kind}_{style}")
 
-    # The robot's extras, made to its measure, with their sway_* bones.
-    a = wears(bone, lo)
-    print("wears:", {k: {q: (tuple(round(x, 3) for x in w) if isinstance(w, tuple) else round(w, 3))
-                         for q, w in v.items()} for k, v in a.items()})
-    pieces, sway = extras(a)
-    for extra, parts in pieces.items():
-        rig, tools = rigged(robot_path, sway)
-        bpy.data.objects.remove(tools)
-        ob = build(rig, f"{NAME}_{extra}", parts)
-        export(rig, [ob], os.path.join(OUT, f"{NAME}_{extra}.gltf"))
-        made.append(f"{NAME}_{extra}")
-
-    # To judge it by: everything at rest in one scene, then each extra on it.
-    rig, tools = rigged(robot_path, tail + sway)
+    # To judge it by: everything at rest in one scene.
+    rig, tools = rigged(robot_path, tail)
     bpy.data.objects.remove(tools)
     mesh(rig, "body", shell(bone, mats, lo, body_bones), lo)
     mesh(rig, "tail", shell(bone, mats, lo, WAG), lo)
@@ -631,16 +616,6 @@ def main():
         bpy.data.objects.remove(o)
     sb, sm = piece_grid(every["frill"], bone.shape)
     mesh(rig, "frill", shell(sb, sm, lo), lo)
-    for extra in ("cap", "scarf", "medal"):
-        build(rig, extra, pieces[extra])
-    look("extras_a", hide=("frill",))
-    for o in [o for o in bpy.data.objects if o.name in ("cap", "scarf", "medal")]:
-        bpy.data.objects.remove(o)
-    for extra in ("tophat", "headphones", "bowtie"):
-        build(rig, extra, pieces[extra])
-    look("extras_b", hide=("frill",))
-    for o in [o for o in bpy.data.objects if o.name in ("tophat", "headphones", "bowtie")]:
-        bpy.data.objects.remove(o)
     look("frill")
 
     total = 0
