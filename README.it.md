@@ -14,8 +14,8 @@ caricata accanto a quelle del gioco, e giocata -- prima che qualcosa passi nelle
 
 | Add-on | Cos'è |
 |---|---|
-| [`lizard`](lizard) | L'uomo lucertola, una specie per il giocatore: fatto con Meshy, cubi sullo scheletro del robot, una coda che scodinzola, tre stili e gli accessori del robot fatti su misura |
-| [`fox`](fox) | L'uomo volpe, una specie per il giocatore: fatto con Meshy, facce a colore piatto sullo scheletro del robot, una coda folta che scodinzola, due stili (benda sull'occhio, faretra) e gli accessori del robot fatti su misura |
+| [`lizard`](lizard) | L'uomo lucertola, una specie per il giocatore: fatto con Meshy, cubi sullo scheletro del robot, una coda che scodinzola, tre stili e, a cubetti e su misura, gli accessori del robot, le armature, gli zaini e ciò che si indossa nell'arpg |
+| [`fox`](fox) | L'uomo volpe, una specie per il giocatore: cubetti sullo scheletro del robot, una coda folta che scodinzola, due stili (benda sull'occhio, faretra) e, a cubetti e su misura, gli accessori del robot, le armature, gli zaini e ciò che si indossa nell'arpg |
 | [`mannequin`](mannequin) | **Esempio.** Un corpo semplice sullo scheletro del robot, già riggato, color legno e senza animazioni: il punto di partenza per una specie tua |
 | [`flatland`](flatland) | **Esempio.** Un mondo piatto: erba all'altezza della piazza, strade di pietra ogni 128 blocchi con lampioni, una casetta di pietra e vetro a ogni incrocio: il punto di partenza per un mondo tuo |
 | [`decor`](decor) | **Esempio.** Blocchi propri: mattoni, piastrelle, una lanterna, un tavolo e un vaso, ognuno con la sua immagine accanto alla mod, e le ricette |
@@ -103,5 +103,5 @@ versione degli accessori seguono gli stessi nomi ([docs/MODDING.it.md](https://g
 
 Quello che l'ha fatta -- uno script di Blender, un sorgente Meshy -- può stare nella sua cartella. Un
 sorgente grande resta fuori dal repository (`.gitignore`): `lizard/meshy/lizard.glb` pesa 16,6 MB.
-Quello della volpe è piccolo (`fox/meshy/`: l'immagine da cui è fatta, 1 MB, e il modello di Meshy,
-2,7 MB) e resta.
+Quello della volpe è piccolo (`fox/meshy/`: l'immagine a cui si ispira, 1 MB, e il modello che ne
+fece Meshy, 2,7 MB, com'era prima) e resta.

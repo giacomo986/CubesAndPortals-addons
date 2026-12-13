@@ -14,8 +14,8 @@ carregado ao lado dos mods do jogo, e jogado -- antes que algo passe para os `mo
 
 | Add-on | O que é |
 |---|---|
-| [`lizard`](lizard) | O homem lagarto, uma espécie para o jogador: feito com o Meshy, cubos no esqueleto do robô, uma cauda que balança, três estilos e os acessórios do robô ajustados a ele |
-| [`fox`](fox) | O homem raposa, uma espécie para o jogador: feito com o Meshy, faces de cor chapada no esqueleto do robô, uma cauda peluda que balança, dois estilos (tapa-olho, aljava) e os extras do robô feitos sob medida |
+| [`lizard`](lizard) | O homem lagarto, uma espécie para o jogador: feito com o Meshy, cubos no esqueleto do robô, uma cauda que balança, três estilos e, em cubinhos e sob medida, os extras do robô, as armaduras, as mochilas e o que se veste no arpg |
+| [`fox`](fox) | O homem raposa, uma espécie para o jogador: cubinhos no esqueleto do robô, uma cauda peluda que balança, dois estilos (tapa-olho, aljava) e, em cubinhos e sob medida, os extras do robô, as armaduras, as mochilas e o que se veste no arpg |
 | [`mannequin`](mannequin) | **Exemplo.** Um corpo simples no esqueleto do robô, já com rig, cor de madeira e sem animações: o ponto de partida para uma espécie sua |
 | [`flatland`](flatland) | **Exemplo.** Um mundo plano: grama na altura da praça, estradas de pedra a cada 128 blocos com postes de luz, uma cabana de pedra e vidro em cada cruzamento: o ponto de partida para um mundo seu |
 | [`decor`](decor) | **Exemplo.** Blocos próprios: tijolos, ladrilhos, uma lanterna, uma mesa e um vaso, cada um com sua imagem ao lado do mod, e receitas |
@@ -103,5 +103,5 @@ acessórios do jogador").
 
 O que o fez -- um script do Blender, uma fonte do Meshy -- também pode ficar na pasta dele. Uma
 fonte grande fica fora do repositório (`.gitignore`): `lizard/meshy/lizard.glb` tem 16,6 MB. A da
-raposa é pequena (`fox/meshy/`: a imagem de que foi feita, 1 MB, e o modelo do Meshy, 2,7 MB) e
+raposa é pequena (`fox/meshy/`: a imagem em que se inspira, 1 MB, e o modelo que o Meshy fez dela, 2,7 MB, como era antes) e
 fica.

@@ -14,8 +14,8 @@ own, and played -- before anything is taken into the game's `mods/`. A new add-o
 
 | Add-on | What it is |
 |---|---|
-| [`lizard`](lizard) | The lizard man, a species for the player: made with Meshy, cubes on the robot's skeleton, a tail that wags, three styles and the robot's accessories fitted to it |
-| [`fox`](fox) | The fox man, a species for the player: made with Meshy, flat-coloured facets on the robot's skeleton, a bushy tail that wags, two styles (eye patch, quiver) and the robot's extras made to measure |
+| [`lizard`](lizard) | The lizard man, a species for the player: made with Meshy, cubes on the robot's skeleton, a tail that wags, three styles and, made to his measure in small cubes, the robot's extras, the armour, the packs and what is worn in the arpg |
+| [`fox`](fox) | The fox man, a species for the player: small cubes on the robot's skeleton, a bushy tail that wags, two styles (eye patch, quiver) and, made to his measure in small cubes, the robot's extras, the armour, the packs and what is worn in the arpg |
 | [`mannequin`](mannequin) | **Example.** A plain body on the robot's skeleton, already rigged, in wood colours and without clips: the starting point for a species of your own |
 | [`flatland`](flatland) | **Example.** A flat world: grass at the plaza's height, stone roads every 128 blocks with lamps, a hut of stone and glass at each crossing: the starting point for a world of your own |
 | [`decor`](decor) | **Example.** Blocks of their own: bricks, tiles, a lantern, a table and a pot, each with its picture beside the mod, and recipes |
@@ -102,4 +102,4 @@ follow the same names ([docs/MODDING.md](https://github.com/giacomo986/CubesAndP
 
 What made it -- a Blender script, a Meshy source -- may live in its folder too. A large source is
 kept out of the repository (`.gitignore`): `lizard/meshy/lizard.glb` is 16.6 MB. The fox's is small
-(`fox/meshy/`: the picture it was made from, 1 MB, and Meshy's model, 2.7 MB) and stays.
+(`fox/meshy/`: the picture he is drawn after, 1 MB, and the model Meshy made of it, 2.7 MB, which he was before) and stays.
