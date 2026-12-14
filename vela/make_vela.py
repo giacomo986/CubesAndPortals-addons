@@ -261,8 +261,25 @@ stains("coat", "coat_dark", 18, 1.8)
 stains("coat", "coat_light", 18, 1.6)
 strands("wood", ("wood_dark", "wood_light"), ("shin_L",))
 stains("boot", "boot_dark", 10, 1.6)
+
+
+def helm(t):   # both hands on the wheel, easing it one way and back, her eyes on the bow
+    turn = math.sin(t * 2 * math.pi)
+    keys = {"chest": {"r": (0.05, 0, 0.05 * turn)}, "head": {"r": (-0.04, 0.1 * math.sin(t * 2 * math.pi - 0.6), 0)},
+            "thigh_L": {"r": (0.08, 0, 0.06)}, "thigh_R": {"r": (-0.08, 0, -0.06)}}
+    for side, s in (("R", 1), ("L", -1)):
+        keys["upper_arm_" + side] = {"r": (0.8 + 0.16 * s * turn, 0, 0)}
+        keys["forearm_" + side] = {"r": (1.0 - 0.1 * s * turn, 0, 0)}
+    return keys
+
+
+def clips(rig):
+    p.game.clip(rig, "helm", 4.0, [(n / 16, helm(n / 16)) for n in range(17)])
+
+
+p.MOMENTS = (("helm", 0.0), ("helm", 0.25), ("helm", 0.75), ("walk", 0.25))
 TOP = max(c[2] for c in cubes) + 1
 take(HERE, "vela", cubes, COLOURS, 1.75 / 92)
 make(HERE, "vela", 1.75 * TOP / 92, COLOURS,   # 1.75 m without the hat
      ("shade", "lash", "glint", "brow", "core", "core_light", "gold", "scar", "buckle", "void",
-      "hair", "hair_dark", "hair_light", "hat", "hat_dark", "hat_light", "belt", "belt_dark", "trim", "steel"))   # one shade each: fewer faces
+      "hair", "hair_dark", "hair_light", "hat", "hat_dark", "hat_light", "belt", "belt_dark", "trim", "steel"), clips=clips)   # one shade each: fewer faces

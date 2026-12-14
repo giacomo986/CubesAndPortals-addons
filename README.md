@@ -49,7 +49,9 @@ Pepe, Bruno, Lisandra, Tobia and Death change face as Vela does, and take the sa
 
 **A dialogue of your own**: `incontro` is made to be reused. Copy `talk.luau` (the server's half), `screen.luau` (the player's) and `faces.luau`, and write the scene as a list of lines, each with who says it and with what face, answers to choose and pauses, as `incontro/scene.luau` does. A left click goes on, 1 to 4 choose; who walks off a little is waited for, who goes far ends it.
 
-A character called while you are on the deck comes out on it, and goes with it. The command words are
+A character called while you are on the deck comes out on it, and goes with it. Aboard
+they walk about, stop, and look at the sea or at you; on the Morsalto Vela goes to the wheel and steers, and
+stands beside you when you take it. The command words are
 Italian. The characters are built cube by cube in Blender (`make_<name>.py`, with `pepe/people.py`); their
 voices, steps, cries and laughs are synthesised by `pepe/make_sounds.py`, with no recording in them.
 

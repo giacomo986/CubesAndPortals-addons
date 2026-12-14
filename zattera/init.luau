@@ -8,6 +8,7 @@
 -- one called from its deck is on it. One raft for the whole world. Its blocks,
 -- by name, and where it is are kept with the world.
 
+local C = require("@self/crew")
 local THING = "zattera:raft"
 core.ecs.component(THING, { "part" })   -- a thing needs a component to be one; its field is not used
 
@@ -35,8 +36,8 @@ local LAG = 0.12                 -- seconds behind the server a player sees it
 local KEEP = 20                  -- ticks between one keeping of its place and the next
 
 type Grid = { w: number, h: number, l: number, names: { string } }   -- x fastest, then z, then y; "" for air
-type Raft = { id: number, grid: Grid, x: number, y: number, z: number, still: boolean, turn: number, age: number,
-             crew: { [number]: number } }   -- the characters on it, and the cell of the deck each is on
+type Raft = { id: number, grid: Grid, deck: C.Deck, x: number, y: number, z: number, still: boolean, turn: number, age: number,
+             crew: { [number]: C.Hand } }   -- the characters on it, who walk about (crew.luau)
 local raft: Raft? = nil
 
 local function wrap(a: number): number
@@ -95,6 +96,39 @@ local function away()
     raft = nil
 end
 
+-- What is in the block at that place, `up` blocks over the raft's bottom; "" outside it.
+local function at(g: Grid, right: number, ahead: number, up: number): string
+    local x, z = math.floor(right + g.w / 2), math.floor(g.l / 2 - ahead)
+    if x < 0 or x >= g.w or z < 0 or z >= g.l or up >= g.h then return "" end
+    return g.names[up * g.w * g.l + z * g.w + x + 1]
+end
+
+local HALF = 0.3   -- of a body's width
+
+-- A floor and room for a body. A metre a step: the middles of its cells.
+local function deck_of(g: Grid): C.Deck
+    return {
+        step = 1, r = g.w / 2, a = g.l / 2,
+        free = function(right: number, ahead: number): boolean
+            for _, dx in { -HALF, HALF } do
+                for _, dz in { -HALF, HALF } do
+                    local r, a = right + dx, ahead + dz
+                    if at(g, r, a, 0) == "" or at(g, r, a, 1) ~= "" or at(g, r, a, 2) ~= "" then return false end
+                end
+            end
+            return true
+        end,
+        -- From beside the edge, where nothing is at the height of the eyes.
+        sea = function(right: number, ahead: number): number?
+            local side = if right < 0 then -1 else 1
+            if math.abs(right) < 1 then return nil end
+            if at(g, right + side, ahead, 2) ~= "" then return nil end
+            if at(g, right + side, ahead, 0) ~= "" and at(g, right + side, ahead, 1) == "" then return nil end   -- deck still
+            return side * math.pi / 2
+        end,
+    }
+end
+
 -- There, going round x, y, z.
 local function put(g: Grid, at: { number }, x: number, y: number, z: number, still: boolean)
     away()
@@ -109,7 +143,7 @@ local function put(g: Grid, at: { number }, x: number, y: number, z: number, sti
         core.ecs.kill(id)
         return
     end
-    raft = { id = id, grid = g, x = x, y = y, z = z, still = still, turn = 0, age = 0, crew = {} }
+    raft = { id = id, grid = g, deck = deck_of(g), x = x, y = y, z = z, still = still, turn = 0, age = 0, crew = {} }
 end
 
 -- The characters who can be on it; the engine carries them (core.mob_ride).
@@ -117,24 +151,20 @@ local CREW = { ["vela:vela"] = true, ["tobia:tobia"] = true, ["lisandra:lisandra
                ["pepe:pepe"] = true, ["bruno:bruno"] = true, ["morte:morte"] = true }
 local NEAR = 12   -- metres
 
--- The middle of a cell of the deck: to its right, and ahead.
-local function cell_at(g: Grid, cell: number): (number, number)
-    return (cell - 1) % g.w + 0.5 - g.w / 2, g.l / 2 - (cell - 1) // g.w - 0.5
-end
-
 -- Puts one on the cell nearest to there that has a floor, room for a body and nobody on it.
 local function embark(s: Raft, id: number, right: number, ahead: number)
-    local g, best, near = s.grid, 0, math.huge
-    local layer = g.w * g.l
-    local taken: { [number]: boolean } = {}
-    for _, cell in s.crew do taken[cell] = true end
-    for cell = 1, layer do
-        if g.names[cell] == "" or g.names[cell + layer] ~= "" or g.names[cell + 2 * layer] ~= "" or taken[cell] then continue end
-        local r, a = cell_at(g, cell)
-        local far = (r - right) ^ 2 + (a - ahead) ^ 2
-        if far < near then best, near = cell, far end
+    local free, near = s.deck.free, math.huge
+    local best: { number }? = nil
+    for r = -(s.grid.w // 2), s.grid.w // 2 do
+        for a = -(s.grid.l // 2), s.grid.l // 2 do
+            local far = (r - right) ^ 2 + (a - ahead) ^ 2
+            if far >= near or not free(r, a) then continue end
+            local taken = false
+            for _, h in s.crew do taken = taken or (h.r - r) ^ 2 + (h.a - a) ^ 2 < 0.8 end
+            if not taken then best, near = { r, a }, far end
+        end
     end
-    if best > 0 then s.crew[id] = best end
+    if best then s.crew[id] = C.new(id, best[1], best[2]) end
 end
 
 -- Every tick: who has come onto it and is not carried yet, and who is gone.
@@ -153,11 +183,25 @@ local function carry(s: Raft, pose: CraftPose, dt: number)
             embark(s, id, right, ahead)
         end
     end
-    for id, cell in s.crew do
-        local right, ahead = cell_at(s.grid, cell)
-        if core.mob_pos(id) == nil then
-            s.crew[id] = nil
-        elseif not core.mob_ride(id, s.id, right, 1, ahead) then
+    for id in s.crew do
+        if core.mob_pos(id) == nil then s.crew[id] = nil end
+    end
+    local players = {}
+    for _, p in core.players() do
+        local x, y, z = core.player_pos(p)
+        if x == nil or math.abs(y - pose.y - 1) > 2 then continue end
+        local dx, dz = x - pose.x, z - pose.z
+        local sn, c = math.sin(pose.yaw), math.cos(pose.yaw)
+        table.insert(players, { c * dx + sn * dz, sn * dx - c * dz })
+    end
+    C.tick(s.deck, s.crew, players, dt, function(id)
+        local who = string.match(core.mob_kind(id), "^%a+")
+        local x, y, z = core.mob_pos(id)
+        if who and x then core.play_sound(`{who}:step`, x, y, z) end
+    end)
+    for id, hand in s.crew do
+        local right, ahead = hand.r, hand.a
+        if not core.mob_ride(id, s.id, right, 1, ahead) then
             local sn, c = math.sin(pose.yaw), math.cos(pose.yaw)
             core.mob_place(id, pose.x + pose.vx * dt + c * right + sn * ahead, pose.y + pose.vy * dt + 1, pose.z + pose.vz * dt + sn * right - c * ahead)
         end
@@ -253,4 +297,16 @@ core.event.on("core:tick", function(ev)
 
     s.age += 1
     if s.age % KEEP == 0 then keep_place(s) end
+end)
+
+-- Last of all: each character's own mod turns it to whoever called it, twice a second.
+core.event.on("core:tick", 100, function()
+    local s = raft
+    local pose = s and core.craft.pose(s.id)
+    if s == nil or pose == nil then return end
+    for id, hand in s.crew do
+        local x, _, z = core.mob_pos(id)
+        local yaw = pose.yaw + hand.face
+        if x then core.mob_face(id, x + math.sin(yaw) * 10, z - math.cos(yaw) * 10) end
+    end
 end)

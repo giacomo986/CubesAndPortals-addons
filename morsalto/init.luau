@@ -8,6 +8,8 @@
 -- "/morsalto timone") and lets go with another; let go, she stays where she is.
 -- "/morsalto equipaggio" takes the story's characters near the caller aboard,
 -- "/morsalto sbarca" puts them down again; one called from her deck is on it.
+-- Aboard they walk about, stop and look at the sea (crew.luau); Vela goes to
+-- the wheel and stays there, or beside whoever takes it.
 --
 -- She is the engine's flying vehicle (core.craft, "rotor"), which is one box,
 -- twenty metres long at most: the deck is its top. Rail, cabin, masts, bow and
@@ -58,6 +60,7 @@ if core.side() == "client" then
 end
 
 core.net.open()
+local C = require("@self/crew")
 local HULL = core.register_model("morsalto:hull", "morsalto.gltf")
 local RIG = core.register_model("morsalto:rig", "morsalto_rig.gltf")
 local NOTHING = core.register_model("morsalto:nothing", "nothing.gltf")
@@ -107,7 +110,7 @@ type Ship = {
     turn: number,                                  -- radians a second she is turning
     lean: number,                                  -- radians she leans to her right
     still: boolean,                                -- let go of: she stays where she is
-    crew: { [number]: { number } },                -- the characters aboard: how far to her right and ahead
+    crew: { [number]: C.Hand },                    -- the characters aboard (crew.luau)
 }
 local ships: { [number]: Ship } = {}   -- by the player who called her
 
@@ -231,19 +234,46 @@ local PLACES: { [string]: { number } } = {
     ["morte:morte"] = { 0, 9.6 },
 }
 local NEAR = 16   -- metres
+local AT_WHEEL = { 0, -5.44, 0 }   -- Vela's post: to her right, ahead, turned by
+local ASIDE_OF_IT = { -1.4, -5.6, 0.5 }   -- while a player has the wheel
+
+-- Where one of them can stand: as a player does, and not in what is drawn on
+-- the deck with nothing solid in it, the hatch and the barrels (how far to her
+-- right and ahead, and half its width).
+local DRAWN = { { 0, 2.5, 1 }, { 2.25, 6.75, 0.5 }, { -2.25, 5.75, 0.5 }, { -2.25, -4.25, 0.5 } }
+local deck: C.Deck = {
+    step = 0.5, r = 3, a = 12,
+    free = function(right: number, ahead: number): boolean
+        local r, a = kept(right, ahead, -0.08)
+        if math.abs(r - right) + math.abs(a - ahead) > 0.001 then return false end
+        for _, d in DRAWN do
+            if math.abs(right - d[1]) < d[3] + HALF and math.abs(ahead - d[2]) < d[3] + HALF then return false end
+        end
+        return true
+    end,
+    -- Over the rail, from beside it.
+    sea = function(right: number, ahead: number): number?
+        local side = if right < 0 then -1 else 1
+        local r = kept(right + side * 0.5, ahead, -0.08)
+        if math.abs(right) < 0.6 or math.abs(r - right) > 0.49 then return nil end
+        return side * math.pi / 2
+    end,
+}
+
+local steering: { [number]: boolean } = {}   -- Vela with her hands on the wheel
 
 local function embark(s: Ship, id: number, right: number, ahead: number)
     for _, other in ships do other.crew[id] = nil end
     local r, a = kept(right, ahead, -0.1)
     -- Not into somebody who is there already.
     for _, at in s.crew do
-        if math.abs(at[1] - r) < 0.7 and math.abs(at[2] - a) < 0.7 then r, a = kept(r, a + 1, -0.1) end
+        if math.abs(at.r - r) < 0.7 and math.abs(at.a - a) < 0.7 then r, a = kept(r, a + 1, -0.1) end
     end
-    s.crew[id] = { r, a }
+    s.crew[id] = C.new(id, r, a)
 end
 
--- Every tick: who is on the deck and not yet carried, and everybody's place
--- again, since she leans under them.
+-- Every tick: who is on the deck and not yet carried, what they do there
+-- (crew.luau), and everybody's place, since she leans under them.
 -- ponytail: up to 0.24.0-alpha.1 core.mob_ride takes no mod's thing (its id lost its
 -- last digits on the way); there they are placed, by where she is going to be.
 local function carry(s: Ship, pose: CraftPose, dt: number)
@@ -258,14 +288,39 @@ local function carry(s: Ship, pose: CraftPose, dt: number)
             embark(s, id, right, ahead)
         end
     end
+    local players = {}
+    for _, p in core.players() do
+        local right, ahead, up = place_on(s, p)
+        if right and math.abs(up) < 2 then table.insert(players, { right, ahead }) end
+    end
+    for id, hand in s.crew do
+        local kind = core.mob_kind(id)
+        if kind == "" then
+            s.crew[id] = nil
+        elseif kind == "vela:vela" then
+            -- The wheel is hers; a player who takes it has her beside them.
+            local post = if s.pilot then ASIDE_OF_IT else AT_WHEEL
+            if hand.post ~= post then hand.post, hand.to, hand.wait = post, {}, 0 end
+        end
+    end
+    C.tick(deck, s.crew, players, dt, function(id)
+        local who = string.match(core.mob_kind(id), "^%a+")
+        local x, y, z = core.mob_pos(id)
+        if who and x then core.play_sound(`{who}:step`, x, y, z) end
+    end)
     local sr, cr = math.sin(pose.roll), math.cos(pose.roll)
     for id, at in s.crew do
-        if core.mob_pos(id) == nil then
-            s.crew[id] = nil
-        else
-            local right, up = at[1] * cr + DECK * sr, DECK * cr - at[1] * sr
-            if not core.mob_ride(id, s.id, right, up + at[2] * math.sin(pose.pitch), at[2]) then
-                local x, y, z = on_her(pose, at[1], DECK, at[2])
+        if core.mob_kind(id) == "vela:vela" then
+            local helm = at.there and at.post == AT_WHEEL
+            if helm ~= (steering[id] == true) then
+                steering[id] = if helm then true else nil
+                core.mob_act(id, if helm then "helm" else "", "")
+            end
+        end
+        do
+            local right, up = at.r * cr + DECK * sr, DECK * cr - at.r * sr
+            if not core.mob_ride(id, s.id, right, up + at.a * math.sin(pose.pitch), at.a) then
+                local x, y, z = on_her(pose, at.r, DECK, at.a)
                 core.mob_place(id, x + pose.vx * dt, y + pose.vy * dt, z + pose.vz * dt)
             end
         end
@@ -278,6 +333,10 @@ local function ashore(s: Ship)
     for id in s.crew do
         n += 1
         core.mob_ride(id, 0)
+        if steering[id] then
+            steering[id] = nil
+            core.mob_act(id, "", "")
+        end
         core.mob_place(id, s.x + (n - 1) % 3 - 1, s.y, s.z + 1 + (n - 1) // 3)
     end
     s.crew = {}
@@ -524,6 +583,19 @@ core.event.on("core:tick", function(ev)
                 core.craft.push(s.parts[i], (x - is.x) / dt - is.vx, vy - is.vy, (z - is.z) / dt - is.vz)
                 core.craft.keys(s.parts[i], 0, stick, vy / 6, wrap(after.yaw + b[4] - is.yaw) / dt / 4)
             end
+        end
+    end
+end)
+
+-- Last of all: each character's own mod turns it to whoever called it, twice a second.
+core.event.on("core:tick", 100, function()
+    for _, s in ships do
+        local pose = core.craft.pose(s.id)
+        if pose == nil then continue end
+        for id, hand in s.crew do
+            local x, _, z = core.mob_pos(id)
+            local yaw = pose.yaw + hand.face
+            if x then core.mob_face(id, x + math.sin(yaw) * 10, z - math.cos(yaw) * 10) end
         end
     end
 end)

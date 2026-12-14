@@ -49,7 +49,9 @@ Pepe, Bruno, Lisandra, Tobia e a Morte mudam de rosto como a Vela, com as mesmas
 
 **Um diálogo seu**: `incontro` foi feito para ser reutilizado. Copie `talk.luau` (a metade do servidor), `screen.luau` (a do jogador) e `faces.luau`, e escreva a cena como uma lista de falas, cada uma com quem a diz e com que rosto, respostas para escolher e pausas, como faz `incontro/scene.luau`. O clique esquerdo avança, as teclas de 1 a 4 escolhem; quem se afasta um pouco é esperado, quem vai longe encerra a cena.
 
-Um personagem chamado enquanto você está no convés aparece ali, e viaja junto. As palavras dos comandos
+Um personagem chamado enquanto você está no convés aparece ali, e viaja junto. A bordo
+passeiam, param, olham o mar ou você; no Morsalto Vela vai ao leme e governa, e fica ao seu lado quando
+você o assume. As palavras dos comandos
 são em italiano. Os personagens são construídos cubo a cubo no Blender (`make_<nome>.py`, com
 `pepe/people.py`); vozes, passos, gritos e risadas são sintetizados por `pepe/make_sounds.py`, sem nenhuma gravação.
 

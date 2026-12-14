@@ -49,7 +49,9 @@ Pepe, Bruno, Lisandra, Tobia e la Morte cambiano faccia come Vela, con le stesse
 
 **Un dialogo tuo**: `incontro` è fatto per essere riusato. Copia `talk.luau` (la metà del server), `screen.luau` (quella del giocatore) e `faces.luau`, e scrivi la scena come un elenco di battute, ognuna con chi la dice e con che faccia, risposte da scegliere e pause, come fa `incontro/scene.luau`. Il clic sinistro va avanti, i tasti da 1 a 4 scelgono; chi si allontana un po' viene aspettato, chi va lontano la fa finire.
 
-Un personaggio chiamato mentre sei sul ponte compare lì, e viaggia con il mezzo. I personaggi sono
+Un personaggio chiamato mentre sei sul ponte compare lì, e viaggia con il mezzo. A bordo
+passeggiano, si fermano, guardano il mare o te; sulla Morsalto Vela va al timone e governa, e ti sta
+accanto quando lo prendi tu. I personaggi sono
 costruiti cubo per cubo in Blender (`make_<nome>.py`, con `pepe/people.py`); voci, passi, grida e
 risate sono sintetizzati da `pepe/make_sounds.py`, senza alcuna registrazione.
 
