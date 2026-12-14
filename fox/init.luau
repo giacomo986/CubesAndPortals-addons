@@ -46,3 +46,12 @@ core.event.on("core:world_ready", function()
         fitted(`arpg_core:gear_{base}`, `gear_{base}`)
     end
 end)
+
+-- The faces it pulls (the game's tools/make_faces.py, run with this folder's
+-- parent): a game from before them has no use for the models and does no harm.
+for _, look in ipairs({ "left", "right", "shut", "hurt", "scared", "sad", "angry", "happy" }) do
+    core.register_model("robot:robot_fox_eyes_" .. look, "robot_fox_eyes_" .. look .. ".gltf")
+end
+for _, look in ipairs({ "open", "hurt", "sad" }) do
+    core.register_model("robot:robot_fox_mouth_" .. look, "robot_fox_mouth_" .. look .. ".gltf")
+end
