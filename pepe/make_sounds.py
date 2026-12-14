@@ -257,8 +257,15 @@ def morte():
     write("morte", "step", mix(swish(0.34, 300, 1800), (bones(2, 0.08), 0.1, 0.25)), STEP * 0.8)   # the robe, and a bone in it
 
 
+def incontro():
+    # A bomb that fails: a small bang and the fizzle after it.
+    write("incontro", "puff", mix(thump(55, 0.3), (noise(0.9, 150, 1500, lambda t: math.exp(-t * 6)), 0.01, 0.8)), CRY)
+    # Gone through a portal: a rush of air that closes on a note.
+    write("incontro", "portal", mix(swish(0.7, 300, 3000), (ring(0.7, ((330, 1, 6), (495, 0.6, 7), (663, 0.3, 9))), 0.25, 0.6)), HUM)
+
+
 if __name__ == "__main__":
-    for make in (vela, pepe, bruno, lisandra, tobia, morte):
+    for make in (vela, pepe, bruno, lisandra, tobia, morte, incontro):
         if len(sys.argv) < 2 or make.__name__ in sys.argv[1:]:
             rng.seed(make.__name__)
             make()

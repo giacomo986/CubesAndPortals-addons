@@ -40,11 +40,14 @@ até você, diz uma fala e continua olhando para você; chamado de novo, recome�
 | [`lisandra`](lisandra) | Lisandra, a noiva amaldiçoada, com sua foice | `/lisandra` |
 | [`pepe`](pepe) | Pepe "Miccia" | `/pepe` |
 | [`bruno`](bruno) | Bruno, o grande amigo de Pepe, com um aparelho no pulso | `/bruno` |
+| [`incontro`](incontro) | O primeiro encontro com Pepe e Bruno, o primeiro diálogo da história (em italiano): dois minutos depois que um jogador entra na sandbox pela primeira vez os dois chegam, conversam e vão embora por um portal, uma vez por jogador. Precisa de `pepe` e `bruno` | `/incontro` mostra de novo |
 | [`morte`](morte) | A Morte, que faz os pactos, com uma ampulheta pendurada na mão | `/morte` |
 | [`morsalto`](morsalto) | O navio voador de Vela: ande pelo convés enquanto voa, pegue o leme com um clique direito | `/morsalto`, depois `sali` (a bordo), `timone` (o leme), `scendi` (descer), `equipaggio` (a bordo os personagens perto de você), `sbarca` (eles descem), `via` (embora) |
 | [`zattera`](zattera) | Uma jangada de blocos de verdade que voa | `/zattera`, depois `sali` (subir), `ferma` (parar ou seguir), `equipaggio`, `sbarca`, `via` |
 
 Pepe, Bruno, Lisandra, Tobia e a Morte mudam de rosto como a Vela, com as mesmas palavras: `/pepe happy`. A raposa e o lagarto, como os corpos do jogo, piscam, falam, dormem e sentem os golpes com um jogo que saiba fazê-lo (depois da 0.24.0-alpha.1).
+
+**Um diálogo seu**: `incontro` foi feito para ser reutilizado. Copie `talk.luau` (a metade do servidor), `screen.luau` (a do jogador) e `faces.luau`, e escreva a cena como uma lista de falas, cada uma com quem a diz e com que rosto, respostas para escolher e pausas, como faz `incontro/scene.luau`. O clique esquerdo avança, as teclas de 1 a 4 escolhem; quem se afasta um pouco é esperado, quem vai longe encerra a cena.
 
 Um personagem chamado enquanto você está no convés aparece ali, e viaja junto. As palavras dos comandos
 são em italiano. Os personagens são construídos cubo a cubo no Blender (`make_<nome>.py`, com

@@ -164,5 +164,6 @@ if __name__ == "__main__":
                 faces.write(os.path.join(ROOT, who, f"{who}_{kind}_{n}.gltf"), look, colours, cell)
         shutil.copyfile(os.path.join(HERE, "faces.luau"), os.path.join(ROOT, who, "faces.luau")) if who != "pepe" else None
         print(who, len(eyes), "eyes,", len(mouths), "mouths")
+    shutil.copyfile(os.path.join(HERE, "faces.luau"), os.path.join(ROOT, "incontro", "faces.luau"))   # a scene's
     if len(sys.argv) > 1:
         faces.picture(shown, sys.argv[1])

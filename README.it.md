@@ -40,11 +40,14 @@ ti raggiunge, dice una battuta e continua a guardarti; chiamato di nuovo, ricomi
 | [`lisandra`](lisandra) | Lisandra, la sposa maledetta, con la sua falce | `/lisandra` |
 | [`pepe`](pepe) | Pepe "Miccia" | `/pepe` |
 | [`bruno`](bruno) | Bruno, il grande amico di Pepe, con un congegno al polso | `/bruno` |
+| [`incontro`](incontro) | Il primo incontro con Pepe e Bruno, il primo dialogo della storia (in italiano): due minuti dopo che un giocatore entra nella sandbox la prima volta i due arrivano, parlano e se ne vanno da un portale, una volta per giocatore. Vuole `pepe` e `bruno` | `/incontro` lo rivede |
 | [`morte`](morte) | La Morte, che stringe i patti, con una clessidra appesa alla mano | `/morte` |
 | [`morsalto`](morsalto) | La nave volante di Vela: si cammina sul ponte mentre vola, e si prende il timone con un clic destro | `/morsalto`, poi `sali`, `timone`, `scendi`, `equipaggio` (a bordo i personaggi vicini a te), `sbarca` (li fa scendere), `via` |
 | [`zattera`](zattera) | Una zattera di blocchi veri che vola | `/zattera`, poi `sali`, `ferma` (si ferma o riparte), `equipaggio`, `sbarca`, `via` |
 
 Pepe, Bruno, Lisandra, Tobia e la Morte cambiano faccia come Vela, con le stesse parole: `/pepe happy`. La volpe e la lucertola, come i corpi del gioco, sbattono le palpebre, parlano, dormono e sentono i colpi con un gioco che lo sa fare (dopo la 0.24.0-alpha.1).
+
+**Un dialogo tuo**: `incontro` è fatto per essere riusato. Copia `talk.luau` (la metà del server), `screen.luau` (quella del giocatore) e `faces.luau`, e scrivi la scena come un elenco di battute, ognuna con chi la dice e con che faccia, risposte da scegliere e pause, come fa `incontro/scene.luau`. Il clic sinistro va avanti, i tasti da 1 a 4 scelgono; chi si allontana un po' viene aspettato, chi va lontano la fa finire.
 
 Un personaggio chiamato mentre sei sul ponte compare lì, e viaggia con il mezzo. I personaggi sono
 costruiti cubo per cubo in Blender (`make_<nome>.py`, con `pepe/people.py`); voci, passi, grida e
