@@ -11,6 +11,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "pepe"))
 from people import *   # noqa: E402,F403
+from faces import take   # noqa: E402
 
 COLOURS = {
     "bone": "ddd2b4", "bone_dark": "b6a987", "bone_light": "ece4cc", "void": "08080a", "glow": "bfe9ff", "eye": "2f6488",
@@ -106,4 +107,8 @@ stains("robe", "brown", 16, 1.5)
 stains("cowl", "cowl_dark", 20, 1.7)
 stains("cowl", "cowl_light", 16, 1.5)
 stains("bone", "bone_dark", 5, 1.2)
-make(HERE, "morte", 2.0, COLOURS, ("void", "glow", "eye"))
+take(HERE, "morte", cubes, COLOURS, 2.0 / (max(c[2] for c in cubes) + 1), skin="void", also=("glow", "eye"))   # worn instead (pepe/make_faces.py)
+# The hourglass hangs from its right hand (make_hourglass.py): these clips hold
+# it out, upright; the rest are the robot's.
+make(HERE, "morte", 2.0, COLOURS, ("void", "glow", "eye"),
+     clips=lambda rig: hold_upright(rig, ("idle", "walk", "run"), 0.5, 1.3))

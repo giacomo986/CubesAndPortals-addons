@@ -4,13 +4,15 @@
 #   flatpak run --env=CNP_GAME="$CNP_GAME" org.blender.Blender --background --python "$PWD/vela/make_vela.py"
 #
 # The shapes and colours follow a model sheet that shows only the front: sides
-# and back are made up here. Writes vela.gltf and vela_<n>.bin.
+# and back are made up here. Writes vela.gltf and vela_<n>.bin: her body, with no
+# eyes, brows or mouth, which she wears (pepe/make_faces.py) so that they can change.
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "pepe"))
 from people import *   # noqa: E402,F403
+from faces import take   # noqa: E402
 
 COLOURS = {
     "skin": "c08b6b", "nose": "ad7a5c", "shade": "a06f54", "mouth": "8f5a4a", "scar": "d8ab90",
@@ -260,6 +262,7 @@ stains("coat", "coat_light", 18, 1.6)
 strands("wood", ("wood_dark", "wood_light"), ("shin_L",))
 stains("boot", "boot_dark", 10, 1.6)
 TOP = max(c[2] for c in cubes) + 1
+take(HERE, "vela", cubes, COLOURS, 1.75 / 92)
 make(HERE, "vela", 1.75 * TOP / 92, COLOURS,   # 1.75 m without the hat
      ("shade", "lash", "glint", "brow", "core", "core_light", "gold", "scar", "buckle", "void",
       "hair", "hair_dark", "hair_light", "hat", "hat_dark", "hat_light", "belt", "belt_dark", "trim", "steel"))   # one shade each: fewer faces

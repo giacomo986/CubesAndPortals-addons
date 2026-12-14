@@ -27,6 +27,29 @@ own, and played -- before anything is taken into the game's `mods/`. A new add-o
 | [`fountain`](fountain) | **Example.** A sound: a fountain block with water babbling in it, the sound made by a script |
 | [`island`](island) | **Example.** A room: one island floating in the sky, a world a server starts from its rooms file |
 
+## The story's characters and their vehicles
+
+Prototypes, to look at the story's characters and to try the two vehicles. All of them are tried with a
+command (an admin's) or, but for the raft, with a statuette in the creative catalogue. Called, a character walks
+up to you, says a line and keeps looking at you; called again, starts over.
+
+| Add-on | What it is | Commands |
+|---|---|---|
+| [`vela`](vela) | Captain Vela Morsalto, with an arm of brass and a leg of wood. Her face changes: she blinks, looks aside, talks, smiles, is angry or scared when struck | `/vela`, `/vela plain\|happy\|angry\|scared\|sad` |
+| [`tobia`](tobia) | Tobia, the cursed groom. He cannot die: a blow makes him laugh, and leaves a dying copy of him that drags itself to you | `/tobia` |
+| [`lisandra`](lisandra) | Lisandra, the cursed bride, with her scythe | `/lisandra` |
+| [`pepe`](pepe) | Pepe "Miccia" | `/pepe` |
+| [`bruno`](bruno) | Bruno, Pepe's big friend, with a contraption on his wrist | `/bruno` |
+| [`morte`](morte) | Death, who makes the pacts, with an hourglass hanging from its hand | `/morte` |
+| [`morsalto`](morsalto) | Vela's flying ship: walk on her deck while she flies, take her wheel with a right click | `/morsalto`, then `sali` (aboard), `timone` (the wheel), `scendi` (down), `equipaggio` (the characters near you aboard), `sbarca` (them down), `via` (away) |
+| [`zattera`](zattera) | A raft of real blocks that flies | `/zattera`, then `sali` (onto it), `ferma` (stop, or go on), `equipaggio`, `sbarca`, `via` |
+
+Pepe, Bruno, Lisandra, Tobia and Death change face as Vela does, and take the same words: `/pepe happy`. The fox and the lizard, like the game's own bodies, blink, talk, sleep and feel a blow with a game that knows how (after 0.24.0-alpha.1).
+
+A character called while you are on the deck comes out on it, and goes with it. The command words are
+Italian. The characters are built cube by cube in Blender (`make_<name>.py`, with `pepe/people.py`); their
+voices, steps, cries and laughs are synthesised by `pepe/make_sounds.py`, with no recording in them.
+
 ## Starting from an example
 
 The examples are made to be copied: copy the folder, give it and everything named after it a

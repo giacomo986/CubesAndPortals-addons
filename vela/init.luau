@@ -9,12 +9,20 @@
 local MODEL = core.register_model("vela:vela", "vela.gltf")
 --                 name         model  hp  speed fight
 core.register_mob("vela:vela", MODEL, 20, 2.0, "worker", 0)
+core.mob_say_every("vela:vela", 2)   -- the sounds, her voice and her steps: pepe/make_sounds.py
+local PACE = 9   -- ticks (20 a second) between two steps
 
 local LINE = "Vela: Tu! Ti devo la vita."
 local FROM, TO = 7, 2.5   -- how far ahead she appears, and how near she stops
 
-type Vela = { id: number, arrived: boolean }
+-- Her face (faces.luau): it changes, and the body has none of its own.
+local F = require("@self/faces")
+F.setup("vela", { "angry", "angry", "scared" })
+
+type Vela = { id: number, arrived: boolean, face: F.Face }
 local called: { [number]: Vela } = {}   -- by the player who called her
+
+local now = 0   -- ticks
 
 local function put(player: number, x: number, y: number, z: number): number
     local old = called[player]
@@ -22,13 +30,18 @@ local function put(player: number, x: number, y: number, z: number): number
     called[player] = nil
     local id = core.spawn_mob("vela:vela", x, y, z)
     if id == 0 then return 0 end
-    called[player] = { id = id, arrived = false }
+    called[player] = { id = id, arrived = false, face = F.new(id) }
     return id
 end
 
-core.command("vela", "-- Vela walks up to you", "admin")
+core.command("vela", "[plain | happy | angry | scared | sad] -- Vela walks up to you; with a look, she puts it on", "admin")
 core.event.on("core:command", function(ev)
     if ev.name ~= "vela" then return end
+    local here = called[ev.player]
+    if here and table.find(F.LOOKS, ev.args) then
+        F.feel(here.face, ev.args, 0)
+        return
+    end
     local x, y, z = core.player_pos(ev.player)
     local lx, _, lz = core.player_look(ev.player)
     if x == nil or lx == nil then return end
@@ -51,19 +64,31 @@ core.event.on("core:used", function(ev)
     put(ev.player, ev.x + 0.5, ev.y + 1, ev.z + 0.5)
 end)
 
-local tick = 0
 core.event.on("core:tick", function()
-    tick += 1
-    if tick % 10 ~= 0 then return end   -- twice a second is enough to turn a head
+    now += 1
+    local faces: { F.Face } = {}
+    for _, vela in called do table.insert(faces, vela.face) end
+    F.tick(faces)
     for player, vela in called do
-        local x, _, z = core.player_pos(player)
         if core.mob_pos(vela.id) == nil then
             called[player] = nil
-        elseif x ~= nil and not core.mob_going(vela.id) then
+            continue
+        end
+        local sx, sy, sz = core.mob_pos(vela.id)
+        if sx and now % PACE == 0 and core.mob_going(vela.id) then
+            -- One foot of hers is wood.
+            core.play_sound(if now // PACE % 2 == 0 then "vela:step" else "vela:peg", sx, sy, sz)
+        end
+        if now % 10 ~= 0 then continue end   -- twice a second is enough to turn a head
+        local x, _, z = core.player_pos(player)
+        if x ~= nil and not core.mob_going(vela.id) then
             core.mob_face(vela.id, x, z)
             if not vela.arrived then
                 vela.arrived = true
                 core.notice(player, LINE)
+                if sx then core.play_sound("vela:vela_talk", sx, sy + 1.6, sz) end
+                F.talk(vela.face, 28)   -- as long as vela_talk.ogg
+                F.feel(vela.face, "happy", 100)
             end
         end
     end

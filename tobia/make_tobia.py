@@ -3,10 +3,11 @@
 #
 #   flatpak run --env=CNP_GAME="$CNP_GAME" org.blender.Blender --background --python "$PWD/tobia/make_tobia.py" [-- mad | -- copy]
 #
-# With `mad`, tobia_mad.gltf: the same man to the last thread, but for his face,
-# while he laughs, struck -- a smile too wide, eyes that do not blink, shadows
-# round them. With `copy`, tobia_copy.gltf: the dying copy a blow leaves on the
-# ground, that same laughing man with the clips to fall, crawl, grab and die by.
+# His eyes, brows and mouth are worn (pepe/make_faces.py). With `mad`, no model
+# but tobia_mad_face.json, the face he laughs with, struck -- a smile too wide,
+# eyes that do not blink, shadows round them. With `copy`, tobia_copy.gltf: the
+# dying copy a blow leaves on the ground, the same man with that face on him and
+# the clips to fall, crawl, grab and die by.
 import os
 import sys
 
@@ -14,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "pepe"))
 import people   # noqa: E402
 from people import *   # noqa: E402,F403
+from faces import take   # noqa: E402
 
 COPY = "copy" in sys.argv
 MAD = COPY or "mad" in sys.argv
@@ -245,7 +247,12 @@ def copy_clips(rig):
 
 if COPY:
     people.p.game.pets.tip_over = lambda *_: None   # he dies where he lies, by his own "death"
+CELL = 1.80 / (max(c[2] for c in cubes) + 1)
+if not COPY:
+    take(HERE, "tobia_mad" if MAD else "tobia", cubes, COLOURS, CELL, also=("teeth", "gap", "lips", "shadow", "shadow_dark"))
+if MAD and not COPY:
+    sys.exit()
 people.p.STEADY = True
-people.p.MOMENTS = (("fall", 0.35), ("crawl", 0.25), ("grab", 0.0), ("death", 1.0)) if COPY else (("laugh", 0.07), ("stalk", 0.0), ("walk", 0.25), ("death", 1.0)) if MAD else people.p.MOMENTS
-make(HERE, "tobia_copy" if COPY else "tobia_mad" if MAD else "tobia", 1.80, COLOURS,
+people.p.MOMENTS = (("fall", 0.35), ("crawl", 0.25), ("grab", 0.0), ("death", 1.0)) if COPY else people.p.MOMENTS
+make(HERE, "tobia_copy" if COPY else "tobia", 1.80, COLOURS,
      ("shade", "lash", "glint", "brow", "button", "crack", "edge", "rose", "fold", "teeth", "gap", "lips", "shadow", "shadow_dark"), clips=copy_clips if COPY else clips)

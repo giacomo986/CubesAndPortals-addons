@@ -290,15 +290,17 @@ MEDIA = 1000 * 1000   # the game serves no file over 1 MiB (kMaxMediaBytes)
 
 
 def for_game(path):
-    """The .gltf as the game wants it: its one .bin shared among several small
+    """The .gltf as the game wants it: its .bin shared among several small
     enough to be served, and its colours in sRGB, which the game draws as they
     are written (glTF says linear: there they came out dark and burnt)."""
     with open(path) as f:
         g = json.load(f)
-    old = os.path.join(os.path.dirname(path), g["buffers"][0]["uri"])
-    with open(old, "rb") as f:
-        data = f.read()
-    os.remove(old)
+    data = []   # Blender itself may write more than one, at about a megabyte each
+    for b in g["buffers"]:
+        old = os.path.join(os.path.dirname(path), b["uri"])
+        with open(old, "rb") as f:
+            data.append(f.read())
+        os.remove(old)
     stem = os.path.splitext(path)[0]
     for n in range(10):
         if os.path.exists(f"{stem}_{n}.bin"):
@@ -306,7 +308,8 @@ def for_game(path):
     parts = [bytearray()]
     for v in g["bufferViews"]:
         at = v.get("byteOffset", 0)
-        piece = data[at:at + v["byteLength"]]
+        piece = data[v["buffer"]][at:at + v["byteLength"]]
+        assert len(piece) == v["byteLength"], "a view past its file's end"
         assert len(piece) <= MEDIA, "one view alone is too big to serve"
         if len(parts[-1]) + len(piece) > MEDIA:
             parts.append(bytearray())
@@ -346,6 +349,8 @@ if __name__ == "__main__":
         print("apart from the rest, left out:", len(piece), piece[0], cubes[piece[0]])
         for c in piece:
             del cubes[c]
+    from faces import take   # his eyes, brows and mouth are worn (make_faces.py)
+    take(p.HERE, "pepe", cubes, p.COLOURS, p.CELL, also=("lip",))
     plain_build = p.build
     p.build = lambda rig: light(plain_build(rig))
     p.make()

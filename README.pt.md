@@ -27,6 +27,29 @@ carregado ao lado dos mods do jogo, e jogado -- antes que algo passe para os `mo
 | [`fountain`](fountain) | **Exemplo.** Um som: um bloco de fonte com água borbulhando, o som feito por um script |
 | [`island`](island) | **Exemplo.** Uma sala: uma ilha flutuando no céu, um mundo que o servidor inicia pelo seu arquivo de salas |
 
+## Os personagens da história e seus veículos
+
+Protótipos, para ver os personagens da história e testar os dois veículos. Todos se testam com um
+comando (de admin) ou, menos a jangada, com uma estatueta do catálogo criativo. Chamado, um personagem vem
+até você, diz uma fala e continua olhando para você; chamado de novo, recomeça.
+
+| Add-on | O que é | Comandos |
+|---|---|---|
+| [`vela`](vela) | A capitã Vela Morsalto, com um braço de latão e uma perna de madeira. O rosto dela muda: pisca, olha de lado, fala, sorri, fica com raiva ou com medo quando atingida | `/vela`, `/vela plain\|happy\|angry\|scared\|sad` |
+| [`tobia`](tobia) | Tobia, o noivo amaldiçoado. Não pode morrer: um golpe o faz rir, e deixa uma cópia dele, moribunda, que se arrasta até você | `/tobia` |
+| [`lisandra`](lisandra) | Lisandra, a noiva amaldiçoada, com sua foice | `/lisandra` |
+| [`pepe`](pepe) | Pepe "Miccia" | `/pepe` |
+| [`bruno`](bruno) | Bruno, o grande amigo de Pepe, com um aparelho no pulso | `/bruno` |
+| [`morte`](morte) | A Morte, que faz os pactos, com uma ampulheta pendurada na mão | `/morte` |
+| [`morsalto`](morsalto) | O navio voador de Vela: ande pelo convés enquanto voa, pegue o leme com um clique direito | `/morsalto`, depois `sali` (a bordo), `timone` (o leme), `scendi` (descer), `equipaggio` (a bordo os personagens perto de você), `sbarca` (eles descem), `via` (embora) |
+| [`zattera`](zattera) | Uma jangada de blocos de verdade que voa | `/zattera`, depois `sali` (subir), `ferma` (parar ou seguir), `equipaggio`, `sbarca`, `via` |
+
+Pepe, Bruno, Lisandra, Tobia e a Morte mudam de rosto como a Vela, com as mesmas palavras: `/pepe happy`. A raposa e o lagarto, como os corpos do jogo, piscam, falam, dormem e sentem os golpes com um jogo que saiba fazê-lo (depois da 0.24.0-alpha.1).
+
+Um personagem chamado enquanto você está no convés aparece ali, e viaja junto. As palavras dos comandos
+são em italiano. Os personagens são construídos cubo a cubo no Blender (`make_<nome>.py`, com
+`pepe/people.py`); vozes, passos, gritos e risadas são sintetizados por `pepe/make_sounds.py`, sem nenhuma gravação.
+
 ## Partir de um exemplo
 
 Os exemplos são feitos para serem copiados: copie a pasta, dê a ela e a tudo que leva o nome dela

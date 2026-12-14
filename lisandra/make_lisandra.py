@@ -11,6 +11,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "pepe"))
 from people import *   # noqa: E402,F403
+from faces import take   # noqa: E402
 
 COLOURS = {
     "skin": "e0c4b6", "nose": "cfab9c", "shade": "b79b98", "mouth": "b98686", "lip": "a87078",
@@ -108,5 +109,6 @@ strands("panel", ("panel_dark",), ("skirt",))
 stains("gown", "gown_dark", 14, 1.8)
 # The scythe stands upright in her right hand (make_scythe.py), so these clips
 # carry it there; the rest are the robot's.
+take(HERE, "lisandra", cubes, COLOURS, 1.70 / (max(c[2] for c in cubes) + 1), also=("lip",))   # worn instead (pepe/make_faces.py)
 make(HERE, "lisandra", 1.70, COLOURS, ("shade", "lash", "glint", "brow", "lip", "void"),
      clips=lambda rig: hold_upright(rig, ("idle", "walk", "run"), -0.1, 1.15))

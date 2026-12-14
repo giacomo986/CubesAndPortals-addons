@@ -11,6 +11,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "pepe"))
 from people import *   # noqa: E402,F403
+from faces import take   # noqa: E402
 
 COLOURS = {
     "skin": "e6ab8b", "nose": "d8917a", "shade": "cf9277", "mouth": "7a4436", "blush": "dd9a80",
@@ -121,4 +122,5 @@ stains("wool", "wool_dark", 24, 2.0)
 stains("cloth", "cloth_dark", 20, 2.0)
 stains("cloth", "cloth_light", 16, 1.8)
 stains("boot", "boot_dark", 10, 1.6)
+take(HERE, "bruno", cubes, COLOURS, 1.85 / (max(c[2] for c in cubes) + 1))   # worn instead (pepe/make_faces.py)
 make(HERE, "bruno", 1.85, COLOURS, ("ray", "screen", "shade", "lash", "stitch", "glint", "brow"))

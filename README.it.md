@@ -27,6 +27,29 @@ caricata accanto a quelle del gioco, e giocata -- prima che qualcosa passi nelle
 | [`fountain`](fountain) | **Esempio.** Un suono: un blocco fontana con l'acqua che gorgoglia, il suono fatto da uno script |
 | [`island`](island) | **Esempio.** Una stanza: un'isola sospesa nel cielo, un mondo che il server avvia dal suo rooms file |
 
+## I personaggi della storia e i loro mezzi
+
+Prototipi, per guardare i personaggi della storia e provare i due mezzi. Si provano tutti con un
+comando (da admin) o, tranne la zattera, con una statuina del catalogo creativo. Chiamato, un personaggio
+ti raggiunge, dice una battuta e continua a guardarti; chiamato di nuovo, ricomincia.
+
+| Add-on | Cos'è | Comandi |
+|---|---|---|
+| [`vela`](vela) | La capitana Vela Morsalto, con un braccio d'ottone e una gamba di legno. Il suo viso cambia: sbatte le palpebre, guarda di lato, parla, sorride, si arrabbia o si spaventa se colpita | `/vela`, `/vela plain\|happy\|angry\|scared\|sad` |
+| [`tobia`](tobia) | Tobia, lo sposo maledetto. Non può morire: un colpo lo fa ridere, e lascia una sua copia morente che si trascina verso di te | `/tobia` |
+| [`lisandra`](lisandra) | Lisandra, la sposa maledetta, con la sua falce | `/lisandra` |
+| [`pepe`](pepe) | Pepe "Miccia" | `/pepe` |
+| [`bruno`](bruno) | Bruno, il grande amico di Pepe, con un congegno al polso | `/bruno` |
+| [`morte`](morte) | La Morte, che stringe i patti, con una clessidra appesa alla mano | `/morte` |
+| [`morsalto`](morsalto) | La nave volante di Vela: si cammina sul ponte mentre vola, e si prende il timone con un clic destro | `/morsalto`, poi `sali`, `timone`, `scendi`, `equipaggio` (a bordo i personaggi vicini a te), `sbarca` (li fa scendere), `via` |
+| [`zattera`](zattera) | Una zattera di blocchi veri che vola | `/zattera`, poi `sali`, `ferma` (si ferma o riparte), `equipaggio`, `sbarca`, `via` |
+
+Pepe, Bruno, Lisandra, Tobia e la Morte cambiano faccia come Vela, con le stesse parole: `/pepe happy`. La volpe e la lucertola, come i corpi del gioco, sbattono le palpebre, parlano, dormono e sentono i colpi con un gioco che lo sa fare (dopo la 0.24.0-alpha.1).
+
+Un personaggio chiamato mentre sei sul ponte compare lì, e viaggia con il mezzo. I personaggi sono
+costruiti cubo per cubo in Blender (`make_<nome>.py`, con `pepe/people.py`); voci, passi, grida e
+risate sono sintetizzati da `pepe/make_sounds.py`, senza alcuna registrazione.
+
 ## Partire da un esempio
 
 Gli esempi sono fatti per essere copiati: copia la cartella, dai a lei e a tutto quello che porta il
