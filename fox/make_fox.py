@@ -185,11 +185,13 @@ def patch():
     rows = lambda i: 78 + (i + 5) // 4      # noqa: E731
     f.put("head", "strap", *((i + a, j + b, k) for i, j, k in skin for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))
                              if k in (rows(i), rows(i) + 1) and (i + a, j + b, k) not in head and j < 12))
+    # It lies close on the eye: where the muzzle starts (j over 8) it stops, or it would run down to the nose.
     for i in range(-8, -2):
         for k in range(73, 80):
-            if math.hypot((i + 5.5) / 3, (k - 76) / 3.4) <= 1.05:
-                j = max([c[1] for c in head if c[0] == i and c[2] == k])
-                f.box("head", "strap", (i, i + 1), (j, j + 3), (k, k + 1))
+            far = math.hypot((i + 5.5) / 3, (k - 76) / 3.4)
+            j = max([c[1] for c in head if c[0] == i and c[2] == k])
+            if far <= 1.05 and j <= 8:
+                f.box("head", "strap", (i, i + 1), (j, j + (3 if far < 0.7 else 2)), (k, k + 1))
     return f
 
 
