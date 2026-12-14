@@ -3,8 +3,10 @@
 --
 -- /zattera brings it in front of whoever calls, where it flies slowly round;
 -- "/zattera sali" puts them on it, "/zattera ferma" stops it and, said again,
--- sends it on, "/zattera via" sends it away. One for the whole world. Its
--- blocks, by name, and where it is are kept with the world.
+-- sends it on, "/zattera via" sends it away. "/zattera equipaggio" takes the
+-- story's characters near the caller onto it, "/zattera sbarca" puts them down;
+-- one called from its deck is on it. One raft for the whole world. Its blocks,
+-- by name, and where it is are kept with the world.
 
 local THING = "zattera:raft"
 core.ecs.component(THING, { "part" })   -- a thing needs a component to be one; its field is not used
@@ -33,7 +35,8 @@ local LAG = 0.12                 -- seconds behind the server a player sees it
 local KEEP = 20                  -- ticks between one keeping of its place and the next
 
 type Grid = { w: number, h: number, l: number, names: { string } }   -- x fastest, then z, then y; "" for air
-type Raft = { id: number, grid: Grid, x: number, y: number, z: number, still: boolean, turn: number, age: number }
+type Raft = { id: number, grid: Grid, x: number, y: number, z: number, still: boolean, turn: number, age: number,
+             crew: { [number]: number } }   -- the characters on it, and the cell of the deck each is on
 local raft: Raft? = nil
 
 local function wrap(a: number): number
@@ -106,10 +109,62 @@ local function put(g: Grid, at: { number }, x: number, y: number, z: number, sti
         core.ecs.kill(id)
         return
     end
-    raft = { id = id, grid = g, x = x, y = y, z = z, still = still, turn = 0, age = 0 }
+    raft = { id = id, grid = g, x = x, y = y, z = z, still = still, turn = 0, age = 0, crew = {} }
 end
 
-core.command("zattera", "[sali | ferma | via] -- a raft of real blocks comes; sali: onto it, ferma: stop or go on, via: away", "admin")
+-- The characters who can be on it; the engine carries them (core.mob_ride).
+local CREW = { ["vela:vela"] = true, ["tobia:tobia"] = true, ["lisandra:lisandra"] = true,
+               ["pepe:pepe"] = true, ["bruno:bruno"] = true, ["morte:morte"] = true }
+local NEAR = 12   -- metres
+
+-- The middle of a cell of the deck: to its right, and ahead.
+local function cell_at(g: Grid, cell: number): (number, number)
+    return (cell - 1) % g.w + 0.5 - g.w / 2, g.l / 2 - (cell - 1) // g.w - 0.5
+end
+
+-- Puts one on the cell nearest to there that has a floor, room for a body and nobody on it.
+local function embark(s: Raft, id: number, right: number, ahead: number)
+    local g, best, near = s.grid, 0, math.huge
+    local layer = g.w * g.l
+    local taken: { [number]: boolean } = {}
+    for _, cell in s.crew do taken[cell] = true end
+    for cell = 1, layer do
+        if g.names[cell] == "" or g.names[cell + layer] ~= "" or g.names[cell + 2 * layer] ~= "" or taken[cell] then continue end
+        local r, a = cell_at(g, cell)
+        local far = (r - right) ^ 2 + (a - ahead) ^ 2
+        if far < near then best, near = cell, far end
+    end
+    if best > 0 then s.crew[id] = best end
+end
+
+-- Every tick: who has come onto it and is not carried yet, and who is gone.
+-- ponytail: up to 0.24.0-alpha.1 core.mob_ride takes no mod's thing (its id lost its
+-- last digits on the way); there they are placed, by where it is going to be.
+local function carry(s: Raft, pose: CraftPose, dt: number)
+    for _, id in core.mob_ids(pose.x, pose.y + 1, pose.z, NEAR, true) do
+        local x, y, z = core.mob_pos(id)
+        if s.crew[id] or x == nil or not CREW[core.mob_kind(id)] then continue end
+        local dx, dz, up = x - pose.x, z - pose.z, y - pose.y - 1
+        local sn, c = math.sin(pose.yaw), math.cos(pose.yaw)
+        local right, ahead = c * dx + sn * dz, sn * dx - c * dz
+        -- One called by somebody on the deck comes out ahead of them, which may be past its side: in the air.
+        local out = math.abs(right) > s.grid.w / 2 or math.abs(ahead) > s.grid.l / 2
+        if up > -0.5 and up < 1.5 and not (out and core.node_solid(core.get_block(math.floor(x), math.floor(y - 0.5), math.floor(z)))) then
+            embark(s, id, right, ahead)
+        end
+    end
+    for id, cell in s.crew do
+        local right, ahead = cell_at(s.grid, cell)
+        if core.mob_pos(id) == nil then
+            s.crew[id] = nil
+        elseif not core.mob_ride(id, s.id, right, 1, ahead) then
+            local sn, c = math.sin(pose.yaw), math.cos(pose.yaw)
+            core.mob_place(id, pose.x + pose.vx * dt + c * right + sn * ahead, pose.y + pose.vy * dt + 1, pose.z + pose.vz * dt + sn * right - c * ahead)
+        end
+    end
+end
+
+core.command("zattera", "[sali | ferma | equipaggio | sbarca | via] -- a raft of real blocks comes; sali: onto it, ferma: stop or go on, equipaggio: the characters near you onto it, sbarca: them down in the middle of its round, via: away", "admin")
 core.event.on("core:command", function(ev)
     if ev.name ~= "zattera" then return end
     local s = raft
@@ -133,6 +188,27 @@ core.event.on("core:command", function(ev)
     elseif ev.args == "ferma" then
         s.still = not s.still
         keep_place(s)
+    elseif ev.args == "equipaggio" or ev.args == "sbarca" then
+        local x, y, z = core.player_pos(ev.player)
+        if x == nil or y == nil or z == nil then return end
+        if ev.args == "sbarca" then
+            local n = 0
+            for id in s.crew do
+                n += 1
+                core.mob_ride(id, 0)
+                core.mob_place(id, s.x + (n - 1) % 3 - 1, s.y, s.z + (n - 1) // 3)   -- what it goes round
+            end
+            s.crew = {}
+            return
+        end
+        local came = 0
+        for _, id in core.mob_ids(x, y, z, NEAR, true) do
+            if CREW[core.mob_kind(id)] and s.crew[id] == nil then
+                embark(s, id, 0, 2)
+                came += 1
+            end
+        end
+        if came == 0 then core.notice(ev.player, "Nessuno dei personaggi e' qui vicino") end
     elseif ev.args == "sali" then
         local p = core.craft.pose(s.id)
         if p == nil then return end
@@ -155,6 +231,7 @@ core.event.on("core:tick", function(ev)
     local pose = s and core.craft.pose(s.id)
     if s == nil or pose == nil then return end
     local dt = math.max(ev.dt, 0.001)
+    carry(s, pose, dt)
 
     local speed, turn = 0, 0.0
     if not s.still then

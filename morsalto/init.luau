@@ -6,6 +6,8 @@
 -- "/morsalto scendi" back where they called her from, "/morsalto via" sends her
 -- away. Anybody aboard takes the wheel with a right click on it (or
 -- "/morsalto timone") and lets go with another; let go, she stays where she is.
+-- "/morsalto equipaggio" takes the story's characters near the caller aboard,
+-- "/morsalto sbarca" puts them down again; one called from her deck is on it.
 --
 -- She is the engine's flying vehicle (core.craft, "rotor"), which is one box,
 -- twenty metres long at most: the deck is its top. Rail, cabin, masts, bow and
@@ -105,6 +107,7 @@ type Ship = {
     turn: number,                                  -- radians a second she is turning
     lean: number,                                  -- radians she leans to her right
     still: boolean,                                -- let go of: she stays where she is
+    crew: { [number]: { number } },                -- the characters aboard: how far to her right and ahead
 }
 local ships: { [number]: Ship } = {}   -- by the player who called her
 
@@ -167,16 +170,21 @@ local function take(s: Ship, player: number)
     core.notice(player, "Al timone: {key:w} avanti, {key:s} indietro, {key:a} e {key:d} virano, {key:space} sale, {key:shift} scende. Clic destro per lasciarlo")
 end
 
--- Where a player is on a ship: to her right, ahead, and over the deck.
-local function place_on(s: Ship, player: number): (number?, number, number)
-    local x, y, z = core.player_pos(player)
-    local pose = seen(s)
-    if x == nil or y == nil or z == nil or pose == nil then return nil, 0, 0 end
+-- Where a place in the world is on her: to her right, ahead, and over the deck.
+local function from_her(pose: CraftPose, x: number, y: number, z: number): (number, number, number)
     local dx, dz = x - pose.x, z - pose.z
     local sn, c = math.sin(pose.yaw), math.cos(pose.yaw)
     local sr, cr = math.sin(pose.roll), math.cos(pose.roll)
     local right, high = c * dx + sn * dz, y - pose.y
     return right * cr - high * sr, sn * dx - c * dz, high * cr + right * sr - DECK
+end
+
+-- Where a player is on a ship, the same way.
+local function place_on(s: Ship, player: number): (number?, number, number)
+    local x, y, z = core.player_pos(player)
+    local pose = seen(s)
+    if x == nil or y == nil or z == nil or pose == nil then return nil, 0, 0 end
+    return from_her(pose, x, y, z)
 end
 
 -- The ship they are standing on, if any, and whether the wheel is in reach.
@@ -214,6 +222,67 @@ local function kept(right: number, ahead: number, slack: number): (number, numbe
     return r, a
 end
 
+-- The characters who can be aboard, and where each goes when taken there. The
+-- engine carries them (core.mob_ride); they turn and act as on the ground.
+local PLACES: { [string]: { number } } = {
+    ["vela:vela"] = { -1.4, -5.6 },          -- by her wheel
+    ["pepe:pepe"] = { 1.6, 2 }, ["bruno:bruno"] = { -1.6, 2 },
+    ["tobia:tobia"] = { -1.8, 7.6 }, ["lisandra:lisandra"] = { 1.4, 7.6 },
+    ["morte:morte"] = { 0, 9.6 },
+}
+local NEAR = 16   -- metres
+
+local function embark(s: Ship, id: number, right: number, ahead: number)
+    for _, other in ships do other.crew[id] = nil end
+    local r, a = kept(right, ahead, -0.1)
+    -- Not into somebody who is there already.
+    for _, at in s.crew do
+        if math.abs(at[1] - r) < 0.7 and math.abs(at[2] - a) < 0.7 then r, a = kept(r, a + 1, -0.1) end
+    end
+    s.crew[id] = { r, a }
+end
+
+-- Every tick: who is on the deck and not yet carried, and everybody's place
+-- again, since she leans under them.
+-- ponytail: up to 0.24.0-alpha.1 core.mob_ride takes no mod's thing (its id lost its
+-- last digits on the way); there they are placed, by where she is going to be.
+local function carry(s: Ship, pose: CraftPose, dt: number)
+    for _, id in core.mob_ids(pose.x, pose.y + DECK, pose.z, NEAR, true) do
+        if s.crew[id] or PLACES[core.mob_kind(id)] == nil then continue end
+        local x, y, z = core.mob_pos(id)
+        if x == nil then continue end
+        local right, ahead, up = from_her(pose, x, y, z)
+        -- One called by somebody on the deck comes out ahead of them, which may be past the rail: in the air.
+        local out = math.abs(right) > 4 or math.abs(ahead) > 14
+        if up > -1 and up < 2 and not (out and core.node_solid(core.get_block(math.floor(x), math.floor(y - 0.5), math.floor(z)))) then
+            embark(s, id, right, ahead)
+        end
+    end
+    local sr, cr = math.sin(pose.roll), math.cos(pose.roll)
+    for id, at in s.crew do
+        if core.mob_pos(id) == nil then
+            s.crew[id] = nil
+        else
+            local right, up = at[1] * cr + DECK * sr, DECK * cr - at[1] * sr
+            if not core.mob_ride(id, s.id, right, up + at[2] * math.sin(pose.pitch), at[2]) then
+                local x, y, z = on_her(pose, at[1], DECK, at[2])
+                core.mob_place(id, x + pose.vx * dt, y + pose.vy * dt, z + pose.vz * dt)
+            end
+        end
+    end
+end
+
+-- Everybody of the crew down where she was called from, side by side.
+local function ashore(s: Ship)
+    local n = 0
+    for id in s.crew do
+        n += 1
+        core.mob_ride(id, 0)
+        core.mob_place(id, s.x + (n - 1) % 3 - 1, s.y, s.z + 1 + (n - 1) // 3)
+    end
+    s.crew = {}
+end
+
 local function away(player: number)
     local s = ships[player]
     if s == nil then return end
@@ -227,6 +296,7 @@ local function away(player: number)
             if core.player_pos(p) then core.player_place(p, s.x, s.y, s.z) end
         end
     end
+    ashore(s)
     for _, part in s.parts do core.ecs.kill(part) end
     core.ecs.kill(s.rig)
     core.ecs.kill(s.id)
@@ -252,7 +322,7 @@ local function come(player: number)
     local id, rig = thing(HULL, sx, sy, sz, yaw), thing(RIG, sx, sy, sz, yaw)
     core.craft.make(id, "rotor", 20000, HALF_W, DECK / 2, HALF_L, 0.1, TOP * 2, TURN)
     core.craft.mount(rig, id, 0, 0, 0)
-    local s: Ship = { id = id, rig = rig, parts = {}, x = x, y = y, z = z, up = 0, pilot = nil, keys = { 0, 0, 0 }, turn = 0, lean = 0, still = false }
+    local s: Ship = { id = id, rig = rig, parts = {}, x = x, y = y, z = z, up = 0, pilot = nil, keys = { 0, 0, 0 }, turn = 0, lean = 0, still = false, crew = {} }
     local at = core.craft.pose(id)
     if at == nil then return end
     for i, b in SOLID do
@@ -286,7 +356,7 @@ core.event.on("core:used", function(ev)
     end
 end)
 
-core.command("morsalto", "[sali | timone | scendi | via] -- the Morsalto flies over you; sali: on her deck, timone: at the wheel, scendi: back down, via: away", "admin")
+core.command("morsalto", "[sali | timone | scendi | equipaggio | sbarca | via] -- the Morsalto flies over you; sali: on her deck, timone: at the wheel, scendi: back down, equipaggio: the characters near you aboard, sbarca: them back down, via: away", "admin")
 core.event.on("core:command", function(ev)
     if ev.name ~= "morsalto" then return end
     local s = ships[ev.player]
@@ -299,6 +369,20 @@ core.event.on("core:command", function(ev)
         core.notice(ev.player, "Prima chiamala: /morsalto")
     elseif ev.args == "timone" then
         if s.pilot ~= ev.player then take(s, ev.player) end
+    elseif ev.args == "equipaggio" then
+        local x, y, z = core.player_pos(ev.player)
+        if x == nil or y == nil or z == nil then return end
+        local came = 0
+        for _, id in core.mob_ids(x, y, z, NEAR, true) do
+            local place = PLACES[core.mob_kind(id)]
+            if place and s.crew[id] == nil then
+                embark(s, id, place[1], place[2])
+                came += 1
+            end
+        end
+        if came == 0 then core.notice(ev.player, "Nessuno dei personaggi e' qui vicino") end
+    elseif ev.args == "sbarca" then
+        ashore(s)
     else
         if s.pilot == ev.player then let_go(s) end
         if ev.args == "sali" then
@@ -406,6 +490,7 @@ core.event.on("core:tick", function(ev)
             continue
         end
         if s.pilot and core.player_pos(s.pilot) == nil then let_go(s) end
+        carry(s, pose, dt)
         local speed, turn, rise
         if s.pilot then
             speed, turn, rise = if s.keys[1] < 0 then -BACK else s.keys[1] * TOP, s.keys[2], s.keys[3] * CLIMB
