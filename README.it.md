@@ -40,7 +40,7 @@ ti raggiunge, dice una battuta e continua a guardarti; chiamato di nuovo, ricomi
 | [`lisandra`](lisandra) | Lisandra, la sposa maledetta, con la sua falce | `/lisandra` |
 | [`pepe`](pepe) | Pepe "Miccia" | `/pepe` |
 | [`bruno`](bruno) | Bruno, il grande amico di Pepe, con un congegno al polso | `/bruno` |
-| [`incontro`](incontro) | Il primo incontro con Pepe e Bruno, il primo dialogo della storia (in italiano): due minuti dopo che un giocatore entra nella sandbox la prima volta i due arrivano, parlano e se ne vanno da un portale, una volta per giocatore. Vuole `pepe` e `bruno` | `/incontro` lo rivede |
+| [`incontro`](incontro) | Il primo incontro con Pepe e Bruno, il primo dialogo della storia (in italiano): venti secondi dopo che un giocatore entra nella sandbox la prima volta scoppia una bomba lì vicino e i due arrivano, parlano e se ne vanno da un portale, una volta per giocatore. Vuole `pepe` e `bruno` | `/incontro` lo rivede |
 | [`morte`](morte) | La Morte, che stringe i patti, con una clessidra appesa alla mano | `/morte` |
 | [`morsalto`](morsalto) | La nave volante di Vela: si cammina sul ponte mentre vola, e si prende il timone con un clic destro | `/morsalto`, poi `sali`, `timone`, `scendi`, `equipaggio` (a bordo i personaggi vicini a te), `sbarca` (li fa scendere), `via` |
 | [`zattera`](zattera) | Una zattera di blocchi veri che vola | `/zattera`, poi `sali`, `ferma` (si ferma o riparte), `equipaggio`, `sbarca`, `via` |

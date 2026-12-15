@@ -178,6 +178,21 @@ def last(v, vowels="ao", high=1.5, seconds=1.1):
                    (seconds * 0.75, vowels[1], high * 0.5, 0.35), (seconds, "x", high * 0.42, 0)], wobble=0.02)
 
 
+# The characters' voices -- their hum (_say) and their lines (_talk) -- are not
+# heard yet: they go to <mod>/voice_draft/, where neither the server (which
+# serves the files beside a mod) nor the client looks, until they are good
+# (Giacomo, 2026-12-15). True puts them back beside the mod.
+VOICES_HEARD = False
+VOICED = {"vela", "pepe", "bruno", "lisandra", "tobia", "morte"}
+
+
+def out_path(mod, name):
+    if not VOICES_HEARD and mod in VOICED and (name.endswith("_say") or name.endswith("_talk")):
+        os.makedirs(os.path.join(ROOT, mod, "voice_draft"), exist_ok=True)
+        return os.path.join(ROOT, mod, "voice_draft", name + ".ogg")
+    return os.path.join(ROOT, mod, name + ".ogg")
+
+
 def write(mod, name, samples, peak):
     k = int(0.004 * RATE)   # no click at either end
     samples = norm(samples, peak)
@@ -190,9 +205,9 @@ def write(mod, name, samples, peak):
         w.setframerate(RATE)
         w.writeframes(b"".join(struct.pack("<h", int(s * 32767)) for s in samples))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-ac", "1", "-ar", str(RATE), "-map_metadata", "-1",
-                    os.path.join(ROOT, mod, name + ".ogg")], check=True)
+                    out_path(mod, name)], check=True)
     os.unlink(tmp)
-    print(f"{mod}/{name}.ogg  {len(samples) / RATE:.2f} s")
+    print(f"{os.path.relpath(out_path(mod, name), ROOT)}  {len(samples) / RATE:.2f} s")
 
 
 HUM, TALK, CRY, STEP = 0.4, 0.6, 0.75, 0.3   # how loud each is, at its loudest

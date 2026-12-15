@@ -40,7 +40,7 @@ até você, diz uma fala e continua olhando para você; chamado de novo, recome�
 | [`lisandra`](lisandra) | Lisandra, a noiva amaldiçoada, com sua foice | `/lisandra` |
 | [`pepe`](pepe) | Pepe "Miccia" | `/pepe` |
 | [`bruno`](bruno) | Bruno, o grande amigo de Pepe, com um aparelho no pulso | `/bruno` |
-| [`incontro`](incontro) | O primeiro encontro com Pepe e Bruno, o primeiro diálogo da história (em italiano): dois minutos depois que um jogador entra na sandbox pela primeira vez os dois chegam, conversam e vão embora por um portal, uma vez por jogador. Precisa de `pepe` e `bruno` | `/incontro` mostra de novo |
+| [`incontro`](incontro) | O primeiro encontro com Pepe e Bruno, o primeiro diálogo da história (em italiano): vinte segundos depois que um jogador entra na sandbox pela primeira vez uma bomba explode ali perto e os dois chegam, conversam e vão embora por um portal, uma vez por jogador. Precisa de `pepe` e `bruno` | `/incontro` mostra de novo |
 | [`morte`](morte) | A Morte, que faz os pactos, com uma ampulheta pendurada na mão | `/morte` |
 | [`morsalto`](morsalto) | O navio voador de Vela: ande pelo convés enquanto voa, pegue o leme com um clique direito | `/morsalto`, depois `sali` (a bordo), `timone` (o leme), `scendi` (descer), `equipaggio` (a bordo os personagens perto de você), `sbarca` (eles descem), `via` (embora) |
 | [`zattera`](zattera) | Uma jangada de blocos de verdade que voa | `/zattera`, depois `sali` (subir), `ferma` (parar ou seguir), `equipaggio`, `sbarca`, `via` |

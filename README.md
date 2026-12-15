@@ -40,7 +40,7 @@ up to you, says a line and keeps looking at you; called again, starts over.
 | [`lisandra`](lisandra) | Lisandra, the cursed bride, with her scythe | `/lisandra` |
 | [`pepe`](pepe) | Pepe "Miccia" | `/pepe` |
 | [`bruno`](bruno) | Bruno, Pepe's big friend, with a contraption on his wrist | `/bruno` |
-| [`incontro`](incontro) | The first meeting with Pepe and Bruno, the story's first dialogue (in Italian): two minutes after a player first comes into the sandbox the two walk up, talk and go off through a portal, once for each player. Needs `pepe` and `bruno` | `/incontro` plays it again |
+| [`incontro`](incontro) | The first meeting with Pepe and Bruno, the story's first dialogue (in Italian): twenty seconds after a player first comes into the sandbox a failed bomb goes off nearby and the two walk up, talk and go off through a portal, once for each player. Needs `pepe` and `bruno` | `/incontro` plays it again |
 | [`morte`](morte) | Death, who makes the pacts, with an hourglass hanging from its hand | `/morte` |
 | [`morsalto`](morsalto) | Vela's flying ship: walk on her deck while she flies, take her wheel with a right click | `/morsalto`, then `sali` (aboard), `timone` (the wheel), `scendi` (down), `equipaggio` (the characters near you aboard), `sbarca` (them down), `via` (away) |
 | [`zattera`](zattera) | A raft of real blocks that flies | `/zattera`, then `sali` (onto it), `ferma` (stop, or go on), `equipaggio`, `sbarca`, `via` |

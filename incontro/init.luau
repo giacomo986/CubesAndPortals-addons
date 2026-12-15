@@ -1,6 +1,6 @@
 --!strict
 -- incontro: the player's first meeting with Pepe and Bruno (docs/STORY.md in
--- the game). Once for each player, two minutes after the page of the awakening
+-- the game). Once for each player, twenty seconds after the page of the awakening
 -- (mods/keys shows it three seconds after they come into the sandbox), the two
 -- come walking up, play the scene (scene.luau) with talk.luau and go off
 -- through a portal. /incontro plays it again.
@@ -22,7 +22,7 @@ local FROM, TO, APART = 11, 3.6, 0.75   -- nodes: where they appear, where they 
 local NEAR = 5.5                       -- nodes: they begin to talk no farther than this
 local PACE = 9                         -- ticks between two steps
 local COMING, AWAY = 900, 110          -- ticks they follow the player before giving up, and walk off before they are gone
-local AFTER = (3 + 120) * 20           -- ticks in the sandbox before they come by themselves
+local AFTER = (3 + 20) * 20            -- ticks in the sandbox before they come by themselves
 local AGAIN = 100                      -- ticks before another try, where there was no room for them
 
 -- `since`: the tick they were put down, or set off again.
@@ -117,6 +117,14 @@ local function call(player: number): boolean
             bruno = { id = bruno, name = "Bruno", colour = "120,190,255", voice = "bruno:bruno_talk", beat = 37, up = 1.6, face = F.new(bruno, "bruno") },
         }
         core.mob_act(pepe, "", "incontro:bomb")
+        -- Heard and seen first: one of Pepe's bombs goes off where they
+        -- appear, smoke and all, and a line says so -- nobody stands waiting
+        -- for a scene, and two boys walking up from behind went unnoticed.
+        -- It is the bang the player asks about ("Che cos'era quel botto?").
+        local bx, by, bz = (from[1][1] + f[1]) / 2, (from[1][2] + f[2]) / 2 + 1, (from[1][3] + f[3]) / 2
+        tell("puff", bx, by, bz)
+        core.play_sound("incontro:puff", bx, by, bz)
+        core.notice(player, "Un botto, qui vicino. E due voci che litigano.")
         walk(actors, to)
         pairs_of[player] = { actors = actors, state = "coming", since = now }
         return true
@@ -170,7 +178,9 @@ core.event.on("core:net_message", function(ev) T.heard(ev.player, ev.text) end)
 -- Those who have not met them yet, here long enough.
 local HOME = core.room() == "" or core.room() == "sandbox"
 local function wait_for_them()
-    local still: { [number]: number } = {}
+    -- Kept for those not here now as well: out through a portal and back,
+    -- the wait goes on from where it was.
+    local still: { [number]: number } = table.clone(here)
     for _, player in core.players() do
         local t = here[player] or if core.storage_get(met(player)) == "" then 0 else -1
         if t >= 0 and pairs_of[player] == nil then
@@ -232,7 +242,7 @@ core.event.on("core:tick", function()
                     go(player)
                 end)
             elseif now - p.since > COMING then
-                here[player] = math.min(here[player] or -1, 0)   -- another two minutes
+                here[player] = math.min(here[player] or -1, 0)   -- another twenty seconds
                 go(player)
             elseif not going and now % 10 == 0 then   -- the player has walked on: after them
                 local x, y, z = core.player_pos(player)
