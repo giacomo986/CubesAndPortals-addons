@@ -53,7 +53,9 @@ Un personaggio chiamato mentre sei sul ponte compare lì, e viaggia con il mezzo
 passeggiano, si fermano, guardano il mare o te; sulla Morsalto Vela va al timone e governa, e ti sta
 accanto quando lo prendi tu. I personaggi sono
 costruiti cubo per cubo in Blender (`make_<nome>.py`, con `pepe/people.py`); voci, passi, grida e
-risate sono sintetizzati da `pepe/make_sounds.py`, senza alcuna registrazione.
+risate sono sintetizzati da `pepe/make_sounds.py`, senza alcuna registrazione. Fa anche
+quelli della volpe e della lucertola: passi su terra, pietra e legno, un grido quando sono colpite, l'ultimo, e un verso
+per una riga in chat o `/call`, che sente chiunque sia vicino (con un gioco che li suona, dopo 0.24.0-alpha.1).
 
 ## Partire da un esempio
 

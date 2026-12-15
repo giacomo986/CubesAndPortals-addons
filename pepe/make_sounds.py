@@ -7,6 +7,9 @@
   <who>_talk     their line, as a murmur with its vowels (init.luau plays it)
   step, peg ...  their feet (init.luau, while they walk)
 
+and the fox's and the lizard's, whom a player can be: <who>_step_dirt, _stone and
+_wood, _hurt, _death, and _say when they speak or /call (the client plays them).
+
 A voice is a pulse of the throat and some air through four resonances, which
 glide from one vowel to the next. Pure Python to a .wav, then ffmpeg to a mono
 .ogg. Seeded by name: a rerun writes the same samples.
@@ -264,8 +267,51 @@ def incontro():
     write("incontro", "portal", mix(swish(0.7, 300, 3000), (ring(0.7, ((330, 1, 6), (495, 0.6, 7), (663, 0.3, 9))), 0.25, 0.6)), HUM)
 
 
+def steps(mod, who, weight, foot, loud=STEP * 1.8):
+    """A playable body's feet on the three grounds (its client plays them,
+    body_sounds in src/client/main.cpp): `weight` is (Hz, seconds) of it coming
+    down, `foot` the foot itself, over that. The game's own bodies have theirs
+    from its tools/make_body_sounds.py, made the same way."""
+    hz, seconds = weight
+    scuff = noise(seconds, 250, 1600, lambda t: math.exp(-t * 34))
+    knock = ring(0.09, ((820, 1, 60), (1730, 0.5, 90), (2900, 0.25, 130)))
+    board = ring(0.14, ((190, 1, 32), (410, 0.6, 45), (760, 0.3, 70)))
+    heel = thump(hz, seconds)
+    write(mod, f"{who}_step_dirt", mix(heel, (scuff, 0, 0.5), (foot, 0.01, 0.35)), loud * 0.9)
+    write(mod, f"{who}_step_stone", mix(heel, (knock, 0, 0.45), (foot, 0.01, 0.7)), loud)
+    write(mod, f"{who}_step_wood", mix(heel, (board, 0, 0.8), (foot, 0.01, 0.5)), loud)
+
+
+def claws(count, hz):
+    """Nails on the ground, one after the other."""
+    out = [0.0] * 10
+    for k in range(count):
+        f = hz * rng.uniform(0.85, 1.2)
+        out = mix(out, (ring(0.03, ((f, 1, 170), (f * 1.7, 0.4, 230))), 0.012 * k + rng.uniform(0, 0.004), rng.uniform(0.6, 1)))
+    return out
+
+
+def fox():
+    v = Voice(310, 1.28, 0.3, 0.03)
+    yip = [(0, "x", 1.2, 0), (0.02, "a", 1.9, 1), (0.07, "a", 1.5, 0.7), (0.12, "x", 1.0, 0)]
+    steps("fox", "fox", (104, 0.11), claws(2, 3100))   # a light paw
+    write("fox", "fox_hurt", mix([0.0], (thump(95), 0, 0.6), (say(v, [(0, "x", 1.7, 0), (0.02, "a", 2.5, 1), (0.11, "i", 2.0, 0.8), (0.24, "x", 1.3, 0)]), 0.02, 1)), CRY)
+    write("fox", "fox_death", last(v, "au", 2.1, 1.1), CRY)
+    write("fox", "fox_say", mix(say(v, yip), (say(v, yip), 0.17, 0.85), (say(v, yip), 0.33, 0.7)), HUM * 1.25)   # three barks
+
+
+def lizard():
+    v = Voice(105, 1.05, 0.9, 0.05, 0.6)
+    def hiss(seconds):
+        return noise(seconds, 2400, 7500, lambda t: min(t / 0.03, 1) * math.exp(-t * 3.2 / seconds) * (0.8 + 0.2 * math.sin(2 * math.pi * 31 * t)))
+    steps("lizard", "lizard", (70, 0.16), mix(claws(4, 2300), (swish(0.14, 400, 2200), 0.02, 0.4)))   # four nails, and the tail behind
+    write("lizard", "lizard_hurt", mix([0.0], (thump(85), 0, 0.6), (hiss(0.3), 0.02, 0.6), (cry(v, "e", 1.7, 0.28), 0, 0.8)), CRY)
+    write("lizard", "lizard_death", mix(last(v, "eo", 1.6, 1.2), (hiss(1.1), 0.15, 0.5)), CRY)
+    write("lizard", "lizard_say", mix(hiss(0.4), (say(v, [(0, "x", 1, 0), (0.06, "a", 1.2, 0.9), (0.3, "x", 0.8, 0)], 0.03), 0.22, 0.8)), HUM * 1.25)
+
+
 if __name__ == "__main__":
-    for make in (vela, pepe, bruno, lisandra, tobia, morte, incontro):
+    for make in (vela, pepe, bruno, lisandra, tobia, morte, incontro, fox, lizard):
         if len(sys.argv) < 2 or make.__name__ in sys.argv[1:]:
             rng.seed(make.__name__)
             make()

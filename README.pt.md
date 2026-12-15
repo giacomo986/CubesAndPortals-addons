@@ -54,6 +54,8 @@ passeiam, param, olham o mar ou você; no Morsalto Vela vai ao leme e governa, e
 você o assume. As palavras dos comandos
 são em italiano. Os personagens são construídos cubo a cubo no Blender (`make_<nome>.py`, com
 `pepe/people.py`); vozes, passos, gritos e risadas são sintetizados por `pepe/make_sounds.py`, sem nenhuma gravação.
+Ele faz também os da raposa e do lagarto: passos em terra, pedra e madeira, um grito ao levar um golpe, o último, e um
+chamado para uma linha no chat ou `/call`, que quem está perto ouve (com um jogo que os toca, depois de 0.24.0-alpha.1).
 
 ## Partir de um exemplo
 
