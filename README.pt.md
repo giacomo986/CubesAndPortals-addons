@@ -47,7 +47,7 @@ até você, diz uma fala e continua olhando para você; chamado de novo, recome�
 
 Pepe, Bruno, Lisandra, Tobia e a Morte mudam de rosto como a Vela, com as mesmas palavras: `/pepe happy`. A raposa e o lagarto, como os corpos do jogo, piscam, falam, dormem e sentem os golpes com um jogo que saiba fazê-lo (depois da 0.24.0-alpha.1).
 
-**Um diálogo seu**: `incontro` foi feito para ser reutilizado. Copie `talk.luau` (a metade do servidor), `screen.luau` (a do jogador) e `faces.luau`, e escreva a cena como uma lista de falas, cada uma com quem a diz e com que rosto, respostas para escolher e pausas, como faz `incontro/scene.luau`. O clique esquerdo avança, as teclas de 1 a 4 escolhem; quem se afasta um pouco é esperado, quem vai longe encerra a cena.
+**Um diálogo seu**: `incontro` foi feito para ser reutilizado. Copie `talk.luau` (a metade do servidor), `screen.luau` (a do jogador) e `faces.luau`, e escreva a cena como uma lista de falas, cada uma com quem a diz e com que rosto, respostas para escolher e pausas, como faz `incontro/scene.luau`. O clique esquerdo avança, as teclas de 1 a 4 escolhem; quem se afasta um pouco é esperado, quem vai longe encerra a cena. Como se faz, com um exemplo: [o guia, 4.14](GUIDE.pt.md#414-um-personagem-da-história--a-partir-de-pepe-e-incontro), que explica também os rostos e a vida a bordo.
 
 Um personagem chamado enquanto você está no convés aparece ali, e viaja junto. A bordo
 passeiam, param, olham o mar ou você; no Morsalto Vela vai ao leme e governa, e fica ao seu lado quando

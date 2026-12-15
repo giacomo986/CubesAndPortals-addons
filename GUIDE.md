@@ -159,7 +159,8 @@ to copy.
 | **Items and tools**: things to hold, tools that dig faster or harder blocks, wear out, place a block | `core.register_item`, `core:used` | [`tape`](tape) |
 | **Recipes** for the crafting grid | `core.recipe_shaped`, `recipe_shapeless` | [`decor`](decor), [`tape`](tape) |
 | **Creatures**: monsters (melee, archers), animals that can be tamed, sheared, bred, workers a mod drives | `core.register_mob`, `spawn_mob`, `mob_tame`, `mob_drop`, `mob_goto`, `mob_act` | [`mossling`](mossling) |
-| **A species**: who the player is, with styles and fitted accessories | `core.register_model("robot:robot_<name>")` | [`mannequin`](mannequin), [`fox`](fox), [`lizard`](lizard) |
+| **A species**: who the player is, with styles, fitted accessories, faces and sounds | `core.register_model("robot:robot_<name>")` | [`mannequin`](mannequin), [`fox`](fox), [`lizard`](lizard) |
+| **A story's character**: a face that changes, a dialogue with answers, a life aboard a machine | `faces.luau`, `talk.luau`, `crew.luau` (4.14) | [`pepe`](pepe), [`incontro`](incontro), [`morsalto`](morsalto) |
 | **Things a player wears**: hats, armour, a pack, drawn on their skeleton | `core.player_wear`, `mob_wear` | API.md, `core.player_wear` |
 | **World generation**: flat worlds, structures, ores, caves, whole new worlds | `core.register_mapgen`, `mapgen_core`, `terrain_height`, `biome`, `world_sky`, `cloud_sea` | [`flatland`](flatland), [`island`](island) |
 | **A room**: a world of its own on a server, reached by a portal | a folder of mods and a rooms file | [`island`](island) |
@@ -269,6 +270,8 @@ core.register_mob("myaddon:beast", MODEL, 12, 2.4, "melee",  2,  1.6,  1.0)
   `"worker"` never comes out alone: the mod spawns it and drives it (`mob_goto`, `mob_act`).
 - `core.mob_drop(kind, item, count)` for what it leaves. `core.spawn_mob(kind, x, y, z)` puts one
   down now (the example's `/mossling` command does, to look at it by day).
+- **Sounds**: `<kind>_say.ogg`, `_hurt`, `_death`, `_attack`, `_shoot` beside `init.luau`, and (a game after
+  0.24.0-alpha.1) its steps after its model: `<model>_step_dirt.ogg`, `_step_stone`, `_step_wood`.
 
 ### 4.5 A species — from [`mannequin`](mannequin)
 
@@ -281,6 +284,13 @@ core.register_mob("myaddon:beast", MODEL, 12, 2.4, "melee",  2,  1.6,  1.0)
 - Optional, by name: `_worn` (always worn, a tail on bones of its own), `_style_<s>` and
   `_hat_<s>` (up to three styles), `_<extra>` for the robot's six extras fitted to the body. `fox`
   and `lizard` have them all.
+- **A face that changes** (a game after 0.24.0-alpha.1): the pieces `robot:robot_<name>_eyes_<look>` (`shut`, `left`,
+  `right`, `hurt`, `scared`, `sad`, `angry`, `happy`) and `robot:robot_<name>_mouth_<look>` (`open`, and any of the last
+  five), each a thin layer over the head. The client puts them on by itself; one you leave out is not shown. The game's
+  `tools/make_faces.py`, given this repository's folder, makes the fox's and the lizard's.
+- **Sounds** (the same game): `<name>_step_dirt.ogg`, `_step_stone`, `_step_wood`, `_hurt`, `_death` and `_say` (the
+  chat and `/call`) beside `init.luau`, in a mod that has the species' own name. Nothing to register; instead of a missing step
+  or blow the game's plain one is heard. `python3 pepe/make_sounds.py fox lizard` makes those two's.
 
 ### 4.6 A world — from [`flatland`](flatland)
 
@@ -391,6 +401,68 @@ end)
 - Animated: a skeleton, clips as NLA tracks named as above, exported with "Always sample animations".
 - A held item `<mod>:<item>_held`; a block model by `core.node_model`; a creature by
   `core.register_mob`; anything else drawn by a `side = both` mod with `core.render.model`.
+
+### 4.14 A story's character — from [`pepe`](pepe) and [`incontro`](incontro)
+
+A creature of kind `"worker"`, with three things made to be copied. They are plain Luau, with nothing of the characters'
+in the engine.
+
+**A face.** The body is made with no eyes, brows or mouth; it wears a model for the eyes and one for the mouth
+(`core.mob_wear`, slots 1 and 2), made on its own rig: `<who>_eyes_<look>.gltf` for `plain`, `happy`, `angry`, `scared`, `sad`, `shut`,
+`left` and `right`, `<who>_mouth_<look>.gltf` for the first five and `open`.
+
+- `pepe/make_faces.py` makes them all from a drawing in letters, one a cube. For a new character, let its `make_<who>.py`
+  call `faces.take`, which takes the features off the head and leaves `<who>_face.json`, and add a line to `WHO` in `make_faces.py`. It also
+  copies `pepe/faces.luau`, the one to change, into each character's folder.
+- In the mod: `F.setup("<who>", { "angry", "scared" })` once (what the first blow does to it, then the others), a
+  `F.new(id)` for each one put down and `F.tick(faces)` at every tick. It then blinks, looks aside and takes a blow by itself.
+  `F.feel(face, "happy", ticks)` gives it a look (0 ticks: for good), `F.talk(face, ticks)` moves its mouth.
+
+**A dialogue.** Copy `talk.luau`, `screen.luau` and `faces.luau` from `incontro`:
+
+```luau
+-- mod.conf: api = 2, side = both, depends = pepe
+if core.side() == "client" then
+    require("@self/screen")
+    return
+end
+core.net.open()
+local F, T = require("@self/faces"), require("@self/talk")
+F.borrow("pepe", { "angry", "scared" })          -- a face another mod registers
+
+local faces: { F.Face } = {}
+local function meet(player: number, id: number)  -- id: a pepe:pepe, from core.spawn_mob
+    local face = F.new(id, "pepe")
+    table.insert(faces, face)
+    local actors = { pepe = { id = id, name = "Pepe", colour = "255,150,70",
+                              voice = "pepe:pepe_talk", beat = 20, up = 1.1, face = face } }
+    T.start(player, actors, {
+        { who = "pepe", look = "happy", say = "Stand back!" },
+        { ask = {
+            { "Is it a bomb?", { { who = "pepe", look = "happy", say = "Nearly!" } } },
+            { "No.", { { who = "pepe", look = "sad", say = "Pity." } } },
+        } },
+        { who = "pepe", look = "plain", wait = 30 },
+    }, function(scene, whole) end)                -- over; whole: played to its last line
+end
+core.event.on("core:net_message", function(ev) T.heard(ev.player, ev.text) end)
+core.event.on("core:tick", function() F.tick(faces); T.tick() end)
+```
+
+- A step is a line (`who`, `look`, `say`; `to` another actor, or `"away"` to look aside), an `ask` of four answers
+  at most, each with the steps that follow it, a `wait` in ticks, or a `run` of your own.
+- `voice` is the murmur played while a line is said, `beat` how many ticks it lasts, `up` how high the mouth is.
+- A left click shows the whole line, then the next; 1 to 4 choose. Past 7 nodes the next line waits, past 24 the scene
+  ends; after a minute without an answer the first is taken. The game's letters have no "…": write three full stops.
+- When it starts is yours to say. `incontro/init.luau` does it two minutes after a player comes into the sandbox, once
+  each (`core.storage_set` under their key), and with a command.
+
+**A place aboard.** `crew.luau` (the same file in [`morsalto`](morsalto) and [`zattera`](zattera)) makes characters live on
+a deck that moves. Say where a body fits (`free(r, a)`, metres to the deck's right and ahead) and which way the sea is
+from there (`sea(r, a)`); `C.tick` then walks each about, keeps them apart and turns them to a player who comes near.
+After it, give each one's place to `core.mob_ride(id, thing, right, up, ahead)`, every tick: the engine carries them, and the
+walking clip plays by itself. A `post` is a place of one's own: Vela's is the wheel, where `core.mob_act` plays her `helm`
+clip. The characters' own mods turn them too, so turn yours in a `core:tick` handler of priority 100, after them.
 
 ---
 

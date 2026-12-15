@@ -160,7 +160,8 @@ copiar.
 | **Itens e ferramentas**: coisas para segurar, ferramentas que cavam mais rápido ou blocos mais duros, se gastam, põem um bloco | `core.register_item`, `core:used` | [`tape`](tape) |
 | **Receitas** para a grade de criação | `core.recipe_shaped`, `recipe_shapeless` | [`decor`](decor), [`tape`](tape) |
 | **Criaturas**: monstros (corpo a corpo, arqueiros), animais que se domam, tosam, criam, trabalhadores guiados por um mod | `core.register_mob`, `spawn_mob`, `mob_tame`, `mob_drop`, `mob_goto`, `mob_act` | [`mossling`](mossling) |
-| **Uma espécie**: quem o jogador é, com estilos e acessórios sob medida | `core.register_model("robot:robot_<nome>")` | [`mannequin`](mannequin), [`fox`](fox), [`lizard`](lizard) |
+| **Uma espécie**: quem o jogador é, com estilos, acessórios sob medida, rostos e sons | `core.register_model("robot:robot_<nome>")` | [`mannequin`](mannequin), [`fox`](fox), [`lizard`](lizard) |
+| **Um personagem da história**: um rosto que muda, um diálogo com respostas, uma vida a bordo de uma máquina | `faces.luau`, `talk.luau`, `crew.luau` (4.14) | [`pepe`](pepe), [`incontro`](incontro), [`morsalto`](morsalto) |
 | **Coisas que o jogador veste**: chapéus, armaduras, uma mochila, desenhados no esqueleto | `core.player_wear`, `mob_wear` | API.md, `core.player_wear` |
 | **Geração do mundo**: mundos planos, estruturas, minérios, cavernas, mundos inteiros novos | `core.register_mapgen`, `mapgen_core`, `terrain_height`, `biome`, `world_sky`, `cloud_sea` | [`flatland`](flatland), [`island`](island) |
 | **Uma sala**: um mundo próprio num servidor, alcançado por um portal | uma pasta de mods e um arquivo de salas | [`island`](island) |
@@ -269,6 +270,8 @@ core.register_mob("meuaddon:beast", MODEL,  12,  2.4, "melee", 2,   1.6,    1.0)
   `"worker"` nunca sai sozinho: o mod o cria e o guia (`mob_goto`, `mob_act`).
 - `core.mob_drop(tipo, item, quantos)` para o que deixa. `core.spawn_mob(tipo, x, y, z)` põe um agora
   (o comando `/mossling` do exemplo faz isso, para olhá-lo de dia).
+- **Os sons**: `<tipo>_say.ogg`, `_hurt`, `_death`, `_attack`, `_shoot` ao lado do `init.luau` e (um jogo depois da
+  0.24.0-alpha.1) os passos com o nome do modelo: `<modelo>_step_dirt.ogg`, `_step_stone`, `_step_wood`.
 
 ### 4.5 Uma espécie — a partir de [`mannequin`](mannequin)
 
@@ -281,6 +284,13 @@ core.register_mob("meuaddon:beast", MODEL,  12,  2.4, "melee", 2,   1.6,    1.0)
 - Opcionais, pelo nome: `_worn` (sempre vestido, uma cauda em ossos próprios), `_style_<s>` e
   `_hat_<s>` (até três estilos), `_<extra>` para os seis extras do robô ajustados ao corpo. `fox` e
   `lizard` têm todos.
+- **Um rosto que muda** (um jogo depois da 0.24.0-alpha.1): as peças `robot:robot_<nome>_eyes_<expressão>` (`shut`,
+  `left`, `right`, `hurt`, `scared`, `sad`, `angry`, `happy`) e `robot:robot_<nome>_mouth_<expressão>` (`open`, e as que
+  você quiser das últimas cinco), cada uma uma camada fina sobre a cabeça. O cliente as veste sozinho; uma que falta não
+  aparece. O `tools/make_faces.py` do jogo, com a pasta deste repositório, faz as da raposa e do lagarto.
+- **Os sons** (o mesmo jogo): `<nome>_step_dirt.ogg`, `_step_stone`, `_step_wood`, `_hurt`, `_death` e `_say` (o chat e
+  `/call`) ao lado do `init.luau`, num mod que tem o nome da espécie. Não há nada a registrar; no lugar de um passo ou
+  golpe que falta se ouve o comum do jogo. `python3 pepe/make_sounds.py fox lizard` faz os dessas duas.
 
 ### 4.6 Um mundo — a partir de [`flatland`](flatland)
 
@@ -395,6 +405,68 @@ end)
 - Um item na mão `<mod>:<item>_held`; um bloco modelo com `core.node_model`; uma criatura com
   `core.register_mob`; qualquer outra coisa é desenhada por um mod `side = both` com
   `core.render.model`.
+
+### 4.14 Um personagem da história — a partir de [`pepe`](pepe) e [`incontro`](incontro)
+
+Uma criatura do tipo `"worker"`, com três coisas feitas para serem copiadas. São Luau simples: no motor não há nada dos
+personagens.
+
+**Um rosto.** O corpo é feito sem olhos, sobrancelhas e boca; veste um modelo para os olhos e um para a boca
+(`core.mob_wear`, lugares 1 e 2), feitos no seu esqueleto: `<quem>_eyes_<expressão>.gltf` para `plain`, `happy`, `angry`, `scared`,
+`sad`, `shut`, `left` e `right`, `<quem>_mouth_<expressão>.gltf` para as cinco primeiras e `open`.
+
+- `pepe/make_faces.py` faz todos a partir de um desenho em letras, uma por cubo. Para um personagem novo, o `make_<quem>.py` dele chama
+  `faces.take`, que tira os traços da cabeça e deixa `<quem>_face.json`, e acrescenta-se uma linha a `WHO` em `make_faces.py`. Ele também
+  copia `pepe/faces.luau`, o que se modifica, para a pasta de cada personagem.
+- No mod: `F.setup("<quem>", { "angry", "scared" })` uma vez (que rosto lhe faz o primeiro golpe, depois os outros), um
+  `F.new(id)` para cada um posto no chão e `F.tick(rostos)` a cada tick. Daí ele pisca, olha de lado e sente os golpes sozinho.
+  `F.feel(rosto, "happy", ticks)` lhe dá uma expressão (0 ticks: para sempre), `F.talk(rosto, ticks)` mexe a boca.
+
+**Um diálogo.** Copie `talk.luau`, `screen.luau` e `faces.luau` de `incontro`:
+
+```luau
+-- mod.conf: api = 2, side = both, depends = pepe
+if core.side() == "client" then
+    require("@self/screen")
+    return
+end
+core.net.open()
+local F, T = require("@self/faces"), require("@self/talk")
+F.borrow("pepe", { "angry", "scared" })          -- um rosto registrado por outro mod
+
+local faces: { F.Face } = {}
+local function meet(player: number, id: number)  -- id: um pepe:pepe, de core.spawn_mob
+    local face = F.new(id, "pepe")
+    table.insert(faces, face)
+    local actors = { pepe = { id = id, name = "Pepe", colour = "255,150,70",
+                              voice = "pepe:pepe_talk", beat = 20, up = 1.1, face = face } }
+    T.start(player, actors, {
+        { who = "pepe", look = "happy", say = "Para trás!" },
+        { ask = {
+            { "É uma bomba?", { { who = "pepe", look = "happy", say = "Quase!" } } },
+            { "Não.", { { who = "pepe", look = "sad", say = "Que pena." } } },
+        } },
+        { who = "pepe", look = "plain", wait = 30 },
+    }, function(scene, whole) end)                -- acabou; whole: chegou à última fala
+end
+core.event.on("core:net_message", function(ev) T.heard(ev.player, ev.text) end)
+core.event.on("core:tick", function() F.tick(faces); T.tick() end)
+```
+
+- Um passo é uma fala (`who`, `look`, `say`; `to` outro ator, ou `"away"` para olhar para o lado), um `ask` com quatro
+  respostas no máximo, cada uma com os passos que a seguem, um `wait` em ticks, ou um `run` seu.
+- `voice` é o murmúrio que toca enquanto a fala é dita, `beat` quantos ticks ele dura, `up` a altura da boca.
+- O clique esquerdo mostra a fala inteira, depois a próxima; as teclas de 1 a 4 escolhem. Além de 7 nós a próxima fala
+  espera, além de 24 a cena acaba; depois de um minuto sem resposta vale a primeira. As letras do jogo não têm "…": escreva três pontos.
+- Quando começa é você que decide. `incontro/init.luau` a começa dois minutos depois que um jogador entra na sandbox, uma
+  vez para cada um (`core.storage_set` sob a chave dele), e com um comando.
+
+**Um lugar a bordo.** `crew.luau` (o mesmo arquivo em [`morsalto`](morsalto) e [`zattera`](zattera)) faz os personagens viverem
+num convés que se move. Diga onde cabe um corpo (`free(r, a)`, metros à direita e à frente no convés) e para que lado fica o
+mar visto dali (`sea(r, a)`); `C.tick` então os faz passear, mantém a distância entre eles e os vira para um jogador que chega perto.
+Depois, dê o lugar de cada um a `core.mob_ride(id, coisa, direita, cima, frente)`, a cada tick: o motor os leva, e a animação de
+andar toca sozinha. Um `post` é um lugar só dele: o de Vela é o leme, onde `core.mob_act` toca a animação `helm` dela. Os
+mods dos personagens também os viram, então vire os seus num tratador de `core:tick` de prioridade 100, depois deles.
 
 ---
 

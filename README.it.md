@@ -47,7 +47,7 @@ ti raggiunge, dice una battuta e continua a guardarti; chiamato di nuovo, ricomi
 
 Pepe, Bruno, Lisandra, Tobia e la Morte cambiano faccia come Vela, con le stesse parole: `/pepe happy`. La volpe e la lucertola, come i corpi del gioco, sbattono le palpebre, parlano, dormono e sentono i colpi con un gioco che lo sa fare (dopo la 0.24.0-alpha.1).
 
-**Un dialogo tuo**: `incontro` è fatto per essere riusato. Copia `talk.luau` (la metà del server), `screen.luau` (quella del giocatore) e `faces.luau`, e scrivi la scena come un elenco di battute, ognuna con chi la dice e con che faccia, risposte da scegliere e pause, come fa `incontro/scene.luau`. Il clic sinistro va avanti, i tasti da 1 a 4 scelgono; chi si allontana un po' viene aspettato, chi va lontano la fa finire.
+**Un dialogo tuo**: `incontro` è fatto per essere riusato. Copia `talk.luau` (la metà del server), `screen.luau` (quella del giocatore) e `faces.luau`, e scrivi la scena come un elenco di battute, ognuna con chi la dice e con che faccia, risposte da scegliere e pause, come fa `incontro/scene.luau`. Il clic sinistro va avanti, i tasti da 1 a 4 scelgono; chi si allontana un po' viene aspettato, chi va lontano la fa finire. Come si fa, con un esempio: [la guida, 4.14](GUIDE.it.md#414-un-personaggio-della-storia--da-pepe-e-incontro), che spiega anche le facce e la vita a bordo.
 
 Un personaggio chiamato mentre sei sul ponte compare lì, e viaggia con il mezzo. A bordo
 passeggiano, si fermano, guardano il mare o te; sulla Morsalto Vela va al timone e governa, e ti sta

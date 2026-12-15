@@ -47,7 +47,7 @@ up to you, says a line and keeps looking at you; called again, starts over.
 
 Pepe, Bruno, Lisandra, Tobia and Death change face as Vela does, and take the same words: `/pepe happy`. The fox and the lizard, like the game's own bodies, blink, talk, sleep and feel a blow with a game that knows how (after 0.24.0-alpha.1).
 
-**A dialogue of your own**: `incontro` is made to be reused. Copy `talk.luau` (the server's half), `screen.luau` (the player's) and `faces.luau`, and write the scene as a list of lines, each with who says it and with what face, answers to choose and pauses, as `incontro/scene.luau` does. A left click goes on, 1 to 4 choose; who walks off a little is waited for, who goes far ends it.
+**A dialogue of your own**: `incontro` is made to be reused. Copy `talk.luau` (the server's half), `screen.luau` (the player's) and `faces.luau`, and write the scene as a list of lines, each with who says it and with what face, answers to choose and pauses, as `incontro/scene.luau` does. A left click goes on, 1 to 4 choose; who walks off a little is waited for, who goes far ends it. How, with an example: [the guide, 4.14](GUIDE.md#414-a-storys-character--from-pepe-and-incontro), which also explains the faces and the life aboard.
 
 A character called while you are on the deck comes out on it, and goes with it. Aboard
 they walk about, stop, and look at the sea or at you; on the Morsalto Vela goes to the wheel and steers, and
