@@ -457,7 +457,7 @@ core.event.on("core:tick", function() F.tick(faces); T.tick() end)
   respostas no máximo, cada uma com os passos que a seguem, um `wait` em ticks, ou um `run` seu.
 - `voice` é o murmúrio que toca enquanto a fala é dita, `beat` quantos ticks ele dura, `up` a altura da boca.
 - O clique esquerdo mostra a fala inteira, depois a próxima; as teclas de 1 a 4 escolhem. Além de 7 nós a próxima fala
-  espera, além de 24 a cena acaba; depois de um minuto sem resposta vale a primeira. As letras do jogo não têm "…": escreva três pontos.
+  espera, além de 24 a cena acaba; depois de um minuto sem resposta vale a primeira, ou, se o `ask` tem `silent = { passos }`, esses passos são ditos e a cena continua. As letras do jogo não têm "…": escreva três pontos.
 - Quando começa é você que decide. `incontro/init.luau` a começa dois minutos depois que um jogador entra na sandbox, uma
   vez para cada um (`core.storage_set` sob a chave dele), e com um comando.
 

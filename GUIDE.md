@@ -453,7 +453,7 @@ core.event.on("core:tick", function() F.tick(faces); T.tick() end)
   at most, each with the steps that follow it, a `wait` in ticks, or a `run` of your own.
 - `voice` is the murmur played while a line is said, `beat` how many ticks it lasts, `up` how high the mouth is.
 - A left click shows the whole line, then the next; 1 to 4 choose. Past 7 nodes the next line waits, past 24 the scene
-  ends; after a minute without an answer the first is taken. The game's letters have no "…": write three full stops.
+  ends; after a minute without an answer the first is taken, or, when the `ask` has `silent = { steps }`, those steps are played and the scene goes on. The game's letters have no "…": write three full stops.
 - When it starts is yours to say. `incontro/init.luau` does it two minutes after a player comes into the sandbox, once
   each (`core.storage_set` under their key), and with a command.
 

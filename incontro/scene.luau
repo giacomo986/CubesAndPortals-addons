@@ -1,5 +1,6 @@
 --!strict
--- The first meeting with Pepe and Bruno, as Giacomo approved it (2026-12-14).
+-- The first meeting with Pepe and Bruno, as Giacomo approved it (2026-12-14);
+-- what they say to a player who answers nothing (`silent`), 2026-12-16.
 -- Pepe is sure he is the one who broke the world, and says it without saying it.
 local T = require("./talk")
 
@@ -25,6 +26,10 @@ return function(puff: (T.Scene) -> ()): { T.Step }
                 { who = "pepe", look = "scared", say = "Prima tu!" },
                 { who = "bruno", to = "pepe", look = "angry", say = "Pepe. Educazione." },
             } },
+        }, silent = {
+            { who = "pepe", look = "scared", say = "...Mi senti?" },
+            { who = "bruno", to = "pepe", look = "sad", say = "Lascialo stare. Si è appena svegliato." },
+            { who = "pepe", look = "happy", say = "Va bene, comincio io." },
         } },
         { who = "pepe", look = "happy", say = "Io sono Pepe, detto Miccia. Lui è Bruno." },
         { who = "bruno", to = "pepe", look = "plain", say = "Miccia ti ci chiami solo tu." },
@@ -37,6 +42,9 @@ return function(puff: (T.Scene) -> ()): { T.Step }
                 { who = "bruno", look = "happy", say = "Grazie. Glielo dico sempre." },
                 { who = "pepe", look = "angry", say = "Ti ci metti anche tu?" },
             } },
+        }, silent = {
+            { who = "pepe", look = "sad", say = "Non mi chiedi a cosa serve? Nessuno me lo chiede mai." },
+            { who = "bruno", to = "pepe", look = "plain", say = "Te lo chiedo io. Ogni giorno." },
         } },
         { who = "pepe", look = "plain", say = "Il mondo si è rotto in tanti pezzi. Se un botto li ha separati, uno più grosso li riattacca." },
         { who = "bruno", to = "pepe", look = "plain", say = "Non funziona così, Pepe." },
