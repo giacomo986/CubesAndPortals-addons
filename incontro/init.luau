@@ -2,8 +2,8 @@
 -- incontro: the player's first meeting with Pepe and Bruno (docs/STORY.md in
 -- the game). Once for each player, twenty seconds after the page of the awakening
 -- (mods/keys shows it three seconds after they come into the sandbox), the two
--- come walking up, play the scene (scene.luau) with talk.luau and go off
--- through a portal. /incontro plays it again.
+-- come out of a rift torn in the air, walk up, play the scene (scene.luau) with
+-- talk.luau and go off through another, which Bruno opens. /incontro plays it again.
 if core.side() == "client" then
     require("@self/screen")
     require("@self/fx")
@@ -24,9 +24,14 @@ local PACE = 9                         -- ticks between two steps
 local COMING, AWAY = 900, 110          -- ticks they follow the player before giving up, and walk off before they are gone
 local AFTER = (3 + 20) * 20            -- ticks in the sandbox before they come by themselves
 local AGAIN = 100                      -- ticks before another try, where there was no room for them
+local RIFT = 1.3                       -- nodes: half a rift's height (fx.luau), a door they walk through
+local OPENING, OUT = 12, 50            -- ticks: a rift tearing open before they step out, and staying open after
+local IN = 14                          -- ticks the rift stays after they are gone into it
 
--- `since`: the tick they were put down, or set off again.
-type Pair = { actors: { [string]: T.Actor }, state: "coming" | "talking" | "going", since: number }
+-- `since`: the tick they were put down, or set off again. `rift`: the one open
+-- for them, if any; `from`, `to`: where they step out of it and walk to.
+type Pair = { actors: { [string]: T.Actor }, state: "arriving" | "coming" | "talking" | "going", since: number,
+    rift: number?, from: { { number } }?, to: { { number } }? }
 local pairs_of: { [number]: Pair } = {}   -- by the player they came for
 local here: { [number]: number } = {}     -- ticks each player has been here, until they have met
 local now = 0
@@ -38,6 +43,24 @@ end
 
 local function tell(what: string, x: number, y: number, z: number)
     core.net.send(0, string.format("%s\t%.2f\t%.2f\t%.2f", what, x, y, z))
+end
+
+-- Things to do some ticks from now.
+local later: { { at: number, fn: () -> () } } = {}
+local function after(ticks: number, fn: () -> ())
+    table.insert(later, { at = now + ticks, fn = fn })
+end
+
+-- A rift torn open, its middle at x, y, z and its foot on the floor; and shut.
+local rifts = 0
+local function rift_open(x: number, y: number, z: number): number
+    rifts += 1
+    core.net.send(0, string.format("rift_open\t%d\t%.2f\t%.2f\t%.2f\t%.2f", rifts, x, y, z, RIFT))
+    core.play_sound("incontro:portal", x, y, z)
+    return rifts
+end
+local function rift_close(id: number)
+    core.net.send(0, "rift_close\t" .. id)
 end
 
 -- A creature that is no more is drawn falling dead: these go out of sight
@@ -54,6 +77,7 @@ local function remove(player: number)
     if p == nil then return end
     pairs_of[player] = nil
     T.stop(player)
+    if p.rift then rift_close(p.rift) end
     for _, a in p.actors do sink(a.id) end
 end
 
@@ -117,16 +141,18 @@ local function call(player: number): boolean
             bruno = { id = bruno, name = "Bruno", colour = "120,190,255", voice = "bruno:bruno_talk", beat = 37, up = 1.6, face = F.new(bruno, "bruno") },
         }
         core.mob_act(pepe, "", "incontro:bomb")
-        -- Heard and seen first: one of Pepe's bombs goes off where they
-        -- appear, smoke and all, and a line says so -- nobody stands waiting
-        -- for a scene, and two boys walking up from behind went unnoticed.
-        -- It is the bang the player asks about ("Che cos'era quel botto?").
-        local bx, by, bz = (from[1][1] + f[1]) / 2, (from[1][2] + f[2]) / 2 + 1, (from[1][3] + f[3]) / 2
-        tell("puff", bx, by, bz)
-        core.play_sound("incontro:puff", bx, by, bz)
-        core.notice(player, "Un botto, qui vicino. E due voci che litigano.")
-        walk(actors, to)
-        pairs_of[player] = { actors = actors, state = "coming", since = now }
+        -- Seen and heard first: a rift tears open where they will appear, and
+        -- they wait out of sight under the ground until it is wide; then
+        -- they step out of it in the smoke of one of Pepe's bombs, and a line
+        -- says so -- nobody stands waiting for a scene, and two boys walking
+        -- up from behind went unnoticed. It is the bang the player asks about
+        -- ("Che cos'era quel botto?").
+        for _, id in { pepe, bruno } do
+            local mx, my, mz = core.mob_pos(id)
+            if mx then core.mob_place(id, mx, my - 60, mz) end
+        end
+        local rx, ry, rz = (from[1][1] + f[1]) / 2, math.min(from[1][2], f[2]) + RIFT, (from[1][3] + f[3]) / 2
+        pairs_of[player] = { actors = actors, state = "arriving", since = now, rift = rift_open(rx, ry, rz), from = from, to = to }
         return true
     end
     return false
@@ -143,18 +169,28 @@ local function apart(player: number, p: Pair): (number, number, number)
     return dx / far, dz / far, far
 end
 
+-- Off through a rift Bruno opens a few steps beyond them, away from the
+-- player; or, with no room there, right where they stand.
 local function go(player: number)
     local p = pairs_of[player]
     if p == nil then return end
     p.state, p.since = "going", now
-    local x, y, z = core.player_pos(player)
-    if x == nil then return end
-    local dx, dz = apart(player, p)
     for _, a in p.actors do F.feel(a.face, "plain", 0) end
-    for far = 20, 8, -4 do
-        local to = places(x, y, z, dx, dz, far)
-        if to then return walk(p.actors, to) end
+    local x, y, z = core.player_pos(player)
+    local _, _, far = apart(player, p)
+    local dx, dz = apart(player, p)
+    if x and far < math.huge then
+        for _, step in { 3, 2.5, 2, 1.5 } do
+            local to = places(x, y, z, dx, dz, far + step)
+            if to then
+                p.rift = rift_open((to[1][1] + to[2][1]) / 2, math.min(to[1][2], to[2][2]) + RIFT, (to[1][3] + to[2][3]) / 2)
+                return walk(p.actors, to)
+            end
+        end
     end
+    local ax, ay, az = core.mob_pos(p.actors.pepe.id)
+    local bx, by, bz = core.mob_pos(p.actors.bruno.id)
+    if ax and bx then p.rift = rift_open((ax + bx) / 2, math.min(ay, by) + RIFT, (az + bz) / 2) end
 end
 
 local STEPS = require("@self/scene")(function(s)
@@ -201,6 +237,13 @@ core.event.on("core:tick", function()
     end
     F.tick(faces)
     T.tick()
+    for i = #later, 1, -1 do
+        if now >= later[i].at then
+            local fn = later[i].fn
+            table.remove(later, i)
+            fn()
+        end
+    end
     for i = #sunk, 1, -1 do
         if now >= sunk[i].at then
             core.mob_remove(sunk[i].id)
@@ -220,14 +263,31 @@ core.event.on("core:tick", function()
         end
         if gone then
             remove(player)
-        elseif p.state == "going" and (now - p.since > AWAY or not going) then
+        elseif p.state == "arriving" then
+            if now - p.since >= OPENING and p.from and p.to then
+                -- Out of the rift, in the smoke of the bang, and on to the player.
+                for i, who in { "pepe", "bruno" } do
+                    core.mob_place(p.actors[who].id, p.from[i][1], p.from[i][2], p.from[i][3])
+                end
+                local f = p.from
+                local bx, by, bz = (f[1][1] + f[2][1]) / 2, math.min(f[1][2], f[2][2]) + 1, (f[1][3] + f[2][3]) / 2
+                tell("puff", bx, by, bz)
+                core.play_sound("incontro:puff", bx, by, bz)
+                core.notice(player, "Un botto, qui vicino. E due voci che litigano.")
+                walk(p.actors, p.to)
+                local rift = p.rift
+                if rift then after(OUT, function() rift_close(rift) end) end
+                p.state, p.since, p.rift = "coming", now, nil
+            end
+        elseif p.state == "going" and (now - p.since > AWAY or (not going and now - p.since > 16)) then
+            -- Into the rift: a burst where each goes, and it shuts behind them.
             for _, a in p.actors do
                 local x, y, z = core.mob_pos(a.id)
-                if x then
-                    tell("portal", x, y + 0.9, z)
-                    core.play_sound("incontro:portal", x, y, z)
-                end
+                if x then tell("portal", x, y + 0.9, z) end
             end
+            local rift = p.rift
+            p.rift = nil
+            if rift then after(IN, function() rift_close(rift) end) end
             remove(player)
         elseif p.state == "coming" then
             local dx, dz, far = apart(player, p)
