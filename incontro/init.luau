@@ -13,6 +13,7 @@ end
 core.net.open()
 local F = require("@self/faces")
 local T = require("@self/talk")
+local V = require("@self/voices")   -- the recorded lines, by make_voices.py
 F.borrow("pepe", { "angry", "scared" })
 F.borrow("bruno", { "scared", "angry" })
 core.register_item("incontro:bomb", 1)   -- in Pepe's hand: make_bomb.py
@@ -137,8 +138,8 @@ local function call(player: number): boolean
             return false
         end
         local actors: { [string]: T.Actor } = {   -- the beats are as long as the sounds
-            pepe = { id = pepe, name = "Pepe", colour = "255,150,70", voice = "pepe:pepe_talk", beat = 20, up = 1.1, face = F.new(pepe, "pepe") },
-            bruno = { id = bruno, name = "Bruno", colour = "120,190,255", voice = "bruno:bruno_talk", beat = 37, up = 1.6, face = F.new(bruno, "bruno") },
+            pepe = { id = pepe, name = "Pepe", colour = "255,150,70", voice = "pepe:pepe_talk", beat = 20, up = 1.1, face = F.new(pepe, "pepe"), lines = V.pepe },
+            bruno = { id = bruno, name = "Bruno", colour = "120,190,255", voice = "bruno:bruno_talk", beat = 37, up = 1.6, face = F.new(bruno, "bruno"), lines = V.bruno },
         }
         core.mob_act(pepe, "", "incontro:bomb")
         -- Seen and heard first: a rift tears open where they will appear, and

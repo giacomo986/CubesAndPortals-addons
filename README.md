@@ -53,7 +53,9 @@ A character called while you are on the deck comes out on it, and goes with it. 
 they walk about, stop, and look at the sea or at you; on the Morsalto Vela goes to the wheel and steers, and
 stands beside you when you take it. The command words are
 Italian. The characters are built cube by cube in Blender (`make_<name>.py`, with `pepe/people.py`); their
-voices, steps, cries and laughs are synthesised by `pepe/make_sounds.py`, with no recording in them. It makes the fox's and the
+voices, steps, cries and laughs are synthesised by `pepe/make_sounds.py`, with no recording in them. In the first meeting
+(`incontro`) Pepe and Bruno say their lines aloud, in Italian voices made with Qwen3-TTS (`pepe/pepe_lineNN.ogg`,
+`bruno/bruno_lineNN.ogg`; which goes with which line: `incontro/make_voices.py`). It makes the fox's and the
 lizard's as well: steps on dirt, stone and wood, a cry when struck, a last one, and a call for a line in the chat or
 `/call`, which everybody near hears (with a game that plays them, after 0.24.0-alpha.1).
 

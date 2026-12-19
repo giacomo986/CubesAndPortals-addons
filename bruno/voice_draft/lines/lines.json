@@ -1,0 +1,133 @@
+{
+ "voice": "bruno_massiccio_s3",
+ "rasp": null,
+ "source": "incontro/scene.luau",
+ "lines": [
+  {
+   "file": "bruno_line01.ogg",
+   "look": "scared",
+   "say": "Ti farai male, Pepe.",
+   "seconds": 1.25,
+   "seed": 11,
+   "whisper": "Ti farai male, Pepe.",
+   "match": 1.0
+  },
+  {
+   "file": "bruno_line02.ogg",
+   "look": "sad",
+   "say": "Quasi. Di nuovo.",
+   "seconds": 1.47,
+   "seed": 11,
+   "whisper": "Quasi. Di nuovo.",
+   "match": 1.0
+  },
+  {
+   "file": "bruno_line03.ogg",
+   "look": "sad",
+   "say": "Hai lo sguardo di chi non ricorda niente.",
+   "seconds": 1.92,
+   "seed": 11,
+   "whisper": "Hai lo sguardo di chi non ricorda niente.",
+   "match": 1.0
+  },
+  {
+   "file": "bruno_line04.ogg",
+   "look": "plain",
+   "say": "Quarantotto.",
+   "seconds": 0.69,
+   "seed": 37,
+   "whisper": "Quarantotto",
+   "match": 1.0
+  },
+  {
+   "file": "bruno_line05.ogg",
+   "look": "angry",
+   "say": "Pepe. Educazione.",
+   "seconds": 1.89,
+   "seed": 11,
+   "whisper": "Pepe. Educazione.",
+   "match": 1.0
+  },
+  {
+   "file": "bruno_line06.ogg",
+   "look": "sad",
+   "say": "Lascialo stare. Si è appena svegliato.",
+   "seconds": 2.46,
+   "seed": 11,
+   "whisper": "Lascia lo stare, si è appena svegliato.",
+   "match": 0.77
+  },
+  {
+   "file": "bruno_line07.ogg",
+   "look": "plain",
+   "say": "Miccia ti ci chiami solo tu.",
+   "seconds": 1.48,
+   "seed": 11,
+   "whisper": "Miccia, ti ci chiami solo tu.",
+   "match": 1.0
+  },
+  {
+   "file": "bruno_line08.ogg",
+   "look": "happy",
+   "say": "Grazie. Glielo dico sempre.",
+   "seconds": 1.91,
+   "seed": 23,
+   "whisper": "Grazie, glielo dico sempre.",
+   "match": 1.0
+  },
+  {
+   "file": "bruno_line09.ogg",
+   "look": "plain",
+   "say": "Te lo chiedo io. Ogni giorno.",
+   "seconds": 1.86,
+   "seed": 11,
+   "whisper": "Te lo chiedo io, ogni giorno.",
+   "match": 1.0
+  },
+  {
+   "file": "bruno_line10.ogg",
+   "look": "plain",
+   "say": "Non funziona così, Pepe.",
+   "seconds": 1.37,
+   "seed": 11,
+   "whisper": "Non funziona così, Pepe.",
+   "match": 1.0
+  },
+  {
+   "file": "bruno_line11.ogg",
+   "look": "sad",
+   "say": "Pepe...",
+   "seconds": 0.43,
+   "seed": 11,
+   "whisper": "Pepe",
+   "match": 1.0
+  },
+  {
+   "file": "bruno_line12.ogg",
+   "look": "plain",
+   "say": "Un attimo. Si deve scaldare.",
+   "seconds": 2.1,
+   "seed": 11,
+   "whisper": "Un attimo, si deve scaldare.",
+   "match": 1.0
+  },
+  {
+   "file": "bruno_line13.ogg",
+   "look": "angry",
+   "say": "No. Non lo presto a nessuno.",
+   "seconds": 2.07,
+   "seed": 37,
+   "whisper": "No, non lo presto a nessuno.",
+   "match": 1.0
+  },
+  {
+   "file": "bruno_line14.ogg",
+   "look": "sad",
+   "say": "Se ne senti due, corri.",
+   "seconds": 1.31,
+   "seed": 71,
+   "whisper": "Se ne senti due, corri.",
+   "match": 1.0
+  }
+ ]
+}

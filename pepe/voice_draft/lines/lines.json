@@ -1,0 +1,169 @@
+{
+ "voice": "pepe_vivace_s1",
+ "rasp": "leggero",
+ "source": "incontro/scene.luau",
+ "lines": [
+  {
+   "file": "pepe_line01.ogg",
+   "look": "happy",
+   "say": "Questa volta no!",
+   "seconds": 1.15,
+   "seed": 11,
+   "whisper": "Questa volta no!",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line02.ogg",
+   "look": "angry",
+   "say": "...Quasi.",
+   "seconds": 0.63,
+   "seed": 11,
+   "whisper": "quasi",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line03.ogg",
+   "look": "scared",
+   "say": "Ehi! C'è qualcuno. Da quanto sei lì?",
+   "seconds": 2.82,
+   "seed": 11,
+   "whisper": "Ehi! C'è qualcuno! Da quanto sei lì?",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line04.ogg",
+   "look": "happy",
+   "say": "Meglio! Allora il botto non l'hai visto.",
+   "seconds": 2.85,
+   "seed": 11,
+   "whisper": "Meglio! Allora il botto non l'hai visto.",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line05.ogg",
+   "look": "happy",
+   "say": "La prova numero quarantasette!",
+   "seconds": 1.81,
+   "seed": 11,
+   "whisper": "La prova numero 47",
+   "match": 0.86
+  },
+  {
+   "file": "pepe_line06.ogg",
+   "look": "scared",
+   "say": "Prima tu!",
+   "seconds": 0.84,
+   "seed": 11,
+   "whisper": "Prima tu!",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line07.ogg",
+   "look": "scared",
+   "say": "...Mi senti?",
+   "seconds": 1.04,
+   "seed": 11,
+   "whisper": "Mi senti?",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line08.ogg",
+   "look": "happy",
+   "say": "Va bene, comincio io.",
+   "seconds": 1.57,
+   "seed": 11,
+   "whisper": "Va bene, comincio io.",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line09.ogg",
+   "look": "happy",
+   "say": "Io sono Pepe, detto Miccia. Lui è Bruno.",
+   "seconds": 4.0,
+   "seed": 11,
+   "whisper": "Io sono Pepe, detto Miccia! Lui è Bruno!",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line10.ogg",
+   "look": "happy",
+   "say": "Sto costruendo la bomba più forte di tutte!",
+   "seconds": 2.8,
+   "seed": 11,
+   "whisper": "Sto costruendo la bomba più forte di tutte!",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line11.ogg",
+   "look": "angry",
+   "say": "Niente! Per rimettere insieme.",
+   "seconds": 2.65,
+   "seed": 51,
+   "whisper": "Niente! Per rimettere insieme!",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line12.ogg",
+   "look": "angry",
+   "say": "Ti ci metti anche tu?",
+   "seconds": 1.27,
+   "seed": 11,
+   "whisper": "Ti ci metti anche tu?",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line13.ogg",
+   "look": "sad",
+   "say": "Non mi chiedi a cosa serve? Nessuno me lo chiede mai.",
+   "seconds": 3.57,
+   "seed": 11,
+   "whisper": "Non mi chiedi a cosa serve? Nessuno me lo chiede mai!",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line14.ogg",
+   "look": "plain",
+   "say": "Il mondo si è rotto in tanti pezzi. Se un botto li ha separati, uno più grosso li riattacca.",
+   "seconds": 6.03,
+   "seed": 11,
+   "whisper": "Il mondo si è rotto in tanti pezzi. Se un botto li ha separati, uno più grosso li riattacca.",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line15.ogg",
+   "look": "sad",
+   "say": "Deve funzionare.",
+   "seconds": 1.42,
+   "seed": 11,
+   "whisper": "Deve funzionare!",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line16.ogg",
+   "look": "happy",
+   "say": "Allora! Ci serve una miccia più lunga. Bruno, apri!",
+   "seconds": 4.54,
+   "seed": 11,
+   "whisper": "Allora, ci serve una miccia più lunga! Bruno, apri!",
+   "match": 1.0
+  },
+  {
+   "file": "pepe_line17.ogg",
+   "look": "happy",
+   "say": "Con quello al polso apre i portali. Fattelo prestare!",
+   "seconds": 3.92,
+   "seed": 23,
+   "whisper": "con quello al polso apre i portali. Fatelo prestare!",
+   "match": 0.89
+  },
+  {
+   "file": "pepe_line18.ogg",
+   "look": "happy",
+   "say": "Se senti un botto, siamo noi!",
+   "seconds": 2.05,
+   "seed": 11,
+   "whisper": "Se senti un botto, siamo noi!",
+   "match": 1.0
+  }
+ ]
+}

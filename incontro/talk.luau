@@ -24,7 +24,13 @@ local FAR, GONE = 7, 24  -- nodes: past the first the next line waits, past the 
 local ANSWER_FOR = 1200  -- ticks an answer is waited for; then `silent`, or the first one
 
 -- `beat`: how many ticks the voice's sound lasts, `up`: how high the mouth is.
-export type Actor = { id: number, name: string, colour: string, voice: string, beat: number, up: number, face: F.Face }
+-- `lines`: recorded lines by their text; a line found there is played once, whole,
+-- instead of the murmur, and the mouth moves as long as it lasts.
+export type Line = { sound: string, ticks: number }
+export type Actor = {
+    id: number, name: string, colour: string, voice: string, beat: number, up: number, face: F.Face,
+    lines: { [string]: Line }?,
+}
 export type Step = {
     who: string?, to: string?, look: string?, say: string?, wait: number?,
     ask: { { any } }?, silent: { Step }?, run: ((Scene) -> ())?,
@@ -93,13 +99,25 @@ local function begin(s: Scene, step: Step)
     if a and step.look then F.feel(a.face, step.look, 0) end
     if a and step.say then
         local letters = utf8.len(step.say) or #step.say
-        -- Whole murmurs, so that the mouth and the voice stop together.
-        local n = math.max(1, math.ceil(letters / CHARS / a.beat))
         local said = math.ceil(letters / CHARS)
-        s.speaker, s.murmurs, s.murmur_at = step.who :: string, n, now
-        F.talk(a.face, n * a.beat)
+        local line = if a.lines then a.lines[step.say] else nil
+        local voiced: number
+        if line then
+            -- The recorded line, once; the words on the screen keep pace with it.
+            said = line.ticks
+            s.speaker, s.murmurs = step.who :: string, 0
+            local x, y, z = core.mob_pos(a.id)
+            if x then core.play_sound(line.sound, x, y + a.up, z) end
+            voiced = line.ticks
+        else
+            -- Whole murmurs, so that the mouth and the voice stop together.
+            local n = math.max(1, math.ceil(letters / CHARS / a.beat))
+            s.speaker, s.murmurs, s.murmur_at = step.who :: string, n, now
+            voiced = n * a.beat
+        end
+        F.talk(a.face, voiced)
         s.reads = now + 4
-        s.ends = now + math.max(said, n * a.beat) + READ + math.floor(letters * READ_CHAR)
+        s.ends = now + math.max(said, voiced) + READ + math.floor(letters * READ_CHAR)
         send(s, "say", a.name, a.colour, tostring(said), step.say)
     elseif step.ask then
         s.ask, s.silent = step.ask, step.silent
