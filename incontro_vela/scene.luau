@@ -6,8 +6,18 @@
 local T = require("./talk")
 
 -- `sheathe`: the cutlass back in its scabbard; `give`: her statuette in the player's bag.
-return function(sheathe: (T.Scene) -> (), give: (T.Scene) -> ()): { T.Step }
-    return {
+-- `wall`: in the backrooms, the bow stuck through a wall: the end is hers to
+-- repay at once, carrying the player off (init.luau), not a goodbye.
+return function(sheathe: (T.Scene) -> (), give: (T.Scene) -> (), wall: boolean?): { T.Step }
+    local ending: { T.Step } = if wall then {
+        { who = "vela", look = "plain", say = "Ti devo la vita. E i debiti, io, li pago subito." },
+        { who = "vela", look = "angry", say = "Questo posto ti mangia vivo. Ti porto fuori." },
+        { who = "vela", look = "happy", say = "Tieniti forte. E tappati le orecchie." },
+    } else {
+        { who = "vela", to = "away", look = "sad", say = "Ti devo la vita. Non lo dimentico." },
+        { who = "vela", look = "happy", say = "E adesso tappati le orecchie." },
+    }
+    local steps: { T.Step } = {
         { who = "vela", look = "happy", say = "Tu! Ti devo la vita." },
         { ask = {
             { "Ci conosciamo?", {
@@ -19,7 +29,8 @@ return function(sheathe: (T.Scene) -> (), give: (T.Scene) -> ()): { T.Step }
                 { who = "vela", look = "sad", say = "...O forse sei solo stanco. Lo ero anch'io." },
             } },
             { "Chi sei?", {
-                { who = "vela", look = "happy", say = "Capitana Vela Morsalto. E quella lassù è la Morsalto." },
+                { who = "vela", look = "happy", say = if wall then "Capitana Vela Morsalto. E quella nel muro è la Morsalto."
+                    else "Capitana Vela Morsalto. E quella lassù è la Morsalto." },
             } },
         }, silent = {
             { who = "vela", look = "plain", say = "Muto come quella notte. Neanche allora hai detto una parola." },
@@ -42,7 +53,7 @@ return function(sheathe: (T.Scene) -> (), give: (T.Scene) -> ()): { T.Step }
         } },
         { who = "vela", look = "plain", say = "La Morsalto va dove i portali non arrivano. Isole staccate, pezzi persi tra un mondo e l'altro." },
         { who = "vela", look = "happy", say = "Tieni. Quando ti serve un passaggio, chiamala.", run = give },
-        { who = "vela", to = "away", look = "sad", say = "Ti devo la vita. Non lo dimentico." },
-        { who = "vela", look = "happy", say = "E adesso tappati le orecchie." },
     }
+    for _, s in ending do table.insert(steps, s) end
+    return steps
 end

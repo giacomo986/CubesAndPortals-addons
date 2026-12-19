@@ -29,6 +29,17 @@ T.OUT_TOP = 9          -- m/s she sails into it
 T.SHOT_FROM = 15.6     -- the camera on Vela, close, as the stern comes out of the breach
 T.SHOT_TO = 19.8       -- and back to the eye
 
+-- In the backrooms (init.luau's `wall`): the breach on a wall, the bow through
+-- it, and Vela carrying the player off. Seconds from when she has hold of them.
+T.WALL_SIZE = 3.4      -- nodes: the breach's hole on a wall, five nodes high
+T.WALL_SPEED = 9       -- m/s the bow comes through the wall, and stops dead
+T.WALL_WAIT = 1.2      -- seconds stuck in the wall before Vela jumps down
+T.WALL_JUMP = 0.9      -- seconds of her jump down, and of the pair's back up
+T.CARRY_SCREAM = 0.5   -- she screams, the player in her arm
+T.CARRY_FLASH = 2.6    -- the world gives way round them: white
+T.CARRY_AWAY = 2.9     -- and they are somewhere else (the player); the ship backs off
+T.CARRY_GONE = 7.5     -- the ship all back through: the breach shuts, the wall mends
+
 T.SPEED = 7            -- m/s through the breach
 T.SIZE = 15            -- nodes: the radius of the breach's hole
 T.COLOUR = { 90, 230, 210 }   -- Vela's: the sea

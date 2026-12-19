@@ -2,9 +2,13 @@
 -- What each player sees of the breach Vela's scream tears in the sky:
 -- "open id x y z ex ey ez" from the server puts it there, its middle at x y z
 -- and facing ex ey ez, and timeline.luau says the rest. Over the mod's channel.
+-- After them, "out" for the breach she leaves by, or "wall" for one on a wall
+-- of the backrooms, and then its hole's size, how far round it the ship is cut
+-- and how deep: a wall's stays open ("hold") until "shut id".
 local T = require("./timeline")
 
-type Breach = { x: number, y: number, z: number, ex: number, ey: number, ez: number, age: number, out: boolean }
+type Breach = { x: number, y: number, z: number, ex: number, ey: number, ez: number, age: number, out: boolean,
+                size: number, hold: boolean }
 local breaches: { [string]: Breach } = {}
 local R, G, B = T.COLOUR[1], T.COLOUR[2], T.COLOUR[3]
 
@@ -18,6 +22,10 @@ local shot: Shot? = nil
 local rope: { number }? = nil
 type Puff = { x: number, y: number, z: number, dx: number, dz: number, size: number, age: number, life: number }
 local puffs: { Puff } = {}
+-- The world giving way round the player as Vela carries them off ("flash x y z":
+-- a point just ahead of their eye): white, and gone.
+local flash: { x: number, y: number, z: number, age: number }? = nil
+local FLASH_FOR = 1.6
 
 local SIDE, AHEAD, UP, AIM = 3.4, 2.0, 0.9, 1.25   -- metres from her feet; AIM: the height looked at
 
@@ -28,6 +36,16 @@ core.event.on("core:net_message", function(ev)
         return
     elseif w[1] == "rope_off" then
         rope = nil
+        return
+    elseif w[1] == "flash" and #w >= 4 then
+        flash = { x = tonumber(w[2]) or 0, y = tonumber(w[3]) or 0, z = tonumber(w[4]) or 0, age = 0 }
+        return
+    elseif w[1] == "shut" then
+        local b = breaches[w[2] or ""]
+        if b then
+            b.hold = false
+            b.age = math.max(b.age, T.SHUT_FROM)
+        end
         return
     elseif w[1] == "dust" and #w >= 4 then
         local x, y, z = tonumber(w[2]) or 0, tonumber(w[3]) or 0, tonumber(w[4]) or 0
@@ -51,6 +69,7 @@ core.event.on("core:net_message", function(ev)
         breaches[w[2]] = {
             x = tonumber(w[3]) or 0, y = tonumber(w[4]) or 0, z = tonumber(w[5]) or 0,
             ex = tonumber(w[6]) or 0, ey = tonumber(w[7]) or 0, ez = tonumber(w[8]) or 0, age = 0, out = w[9] == "out",
+            size = tonumber(w[10] or "") or T.SIZE, hold = w[9] == "wall",
         }
         -- The ship is cut where it passes: not yet out of the other world, or
         -- already in it. Coming out, that is behind the breach; going, beyond it.
@@ -58,7 +77,8 @@ core.event.on("core:net_message", function(ev)
         local k = if b.out then 1 else -1
         local C = T.COLOUR
         core.render.slice(tonumber(w[2]) or 0, b.x, b.y, b.z, k * (b.ex - b.x), k * (b.ey - b.y), k * (b.ez - b.z),
-            T.SIZE, C[1], C[2], C[3], if b.out then 200 else 0)   -- what went in stays gone
+            tonumber(w[11] or "") or T.SIZE, C[1], C[2], C[3],
+            tonumber(w[12] or "") or (if b.out then 200 else 0))   -- what went in stays gone
     elseif w[1] == "stop" then
         breaches[w[2] or ""] = nil
         core.render.slice(tonumber(w[2]) or 0)
@@ -87,8 +107,14 @@ core.event.on("core:tick", function(ev)
         p.y += 0.3 * ev.dt
         if p.age >= p.life then table.remove(puffs, i) end
     end
+    local f = flash
+    if f then
+        f.age += ev.dt
+        if f.age >= FLASH_FOR then flash = nil else core.sky_flash(1 - f.age / FLASH_FOR) end
+    end
     for id, b in breaches do
         b.age += ev.dt
+        if b.hold then b.age = math.min(b.age, T.TEAR + 2.5) end   -- open while the ship is stuck in it
         if b.age > (if b.out then T.OUT_SHUT - T.OUT_OPEN else T.SHUT_TO) + 0.5 then
             breaches[id] = nil
             core.render.slice(tonumber(id) or 0)
@@ -111,6 +137,13 @@ core.render.pass("incontro_vela:fx", 40, function()
         local k = p.age / p.life
         core.render.fx("smoke", p.x, p.y, p.z, p.size * (1 + k * 1.5), 150, 140, 120, 200, k)
     end
+    local f = flash
+    if f then   -- up fast, held, and off
+        local k = f.age / FLASH_FOR
+        local a = math.clamp(k / 0.12, 0, 1) * (1 - math.clamp((k - 0.45) / 0.55, 0, 1))
+        core.render.fx("glow", f.x, f.y, f.z, 6, 235, 255, 250, math.floor(255 * a), 0)
+        core.render.fx("glow", f.x, f.y, f.z, 2.5, 255, 255, 255, math.floor(255 * a), 0)
+    end
     for _, b in breaches do
         local t = if b.out then T.breach_out(b.age) else T.breach(b.age)
         local tear = if b.out then T.OUT_FLASH - T.OUT_OPEN else T.TEAR
@@ -119,10 +152,10 @@ core.render.pass("incontro_vela:fx", 40, function()
         local open = math.clamp((t - 0.12) / 0.2, 0, 1) * (1 - math.clamp((t - 0.8) / 0.15, 0, 1))
         local glimpse = math.clamp(t / 0.14, 0, 1) * 0.35
         local burst = math.exp(-((b.age - tear) / 0.35) ^ 2)
-        core.render.fx("glow", b.x, b.y, b.z, T.SIZE * 2.2, R, G, B, math.floor(255 * math.min(glimpse + 0.5 * open, 1)), 0)
-        core.render.fx("breach", b.x, b.y, b.z, T.SIZE, R, G, B, 255, t, b.ex, b.ey, b.ez)
+        core.render.fx("glow", b.x, b.y, b.z, b.size * 2.2, R, G, B, math.floor(255 * math.min(glimpse + 0.5 * open, 1)), 0)
+        core.render.fx("breach", b.x, b.y, b.z, b.size, R, G, B, 255, t, b.ex, b.ey, b.ez)
         if burst > 0.01 then
-            core.render.fx("glow", b.x, b.y, b.z, T.SIZE * 1.5, 230, 255, 250, math.floor(190 * burst), 0)
+            core.render.fx("glow", b.x, b.y, b.z, b.size * 1.5, 230, 255, 250, math.floor(190 * burst), 0)
         end
         -- The fabric trembling under the scream: sparks off the rim, more as it rises.
         local from = if b.out then 0 else T.TURN_FROM
@@ -135,10 +168,10 @@ core.render.pass("incontro_vela:fx", 40, function()
                 local nx, nz = b.ex - b.x, b.ez - b.z
                 local l = math.max(math.sqrt(nx * nx + nz * nz), 0.001)
                 local rx, rz = -nz / l, nx / l
-                local px = b.x + rx * math.cos(a) * T.SIZE
-                local py = b.y + math.sin(a) * T.SIZE
-                local pz = b.z + rz * math.cos(a) * T.SIZE
-                core.render.fx("sparks", px, py, pz, 1.5 + 2 * k, R, G, B, 255, (b.age * 2 + n * 0.25) % 1)
+                local px = b.x + rx * math.cos(a) * b.size
+                local py = b.y + math.sin(a) * b.size
+                local pz = b.z + rz * math.cos(a) * b.size
+                core.render.fx("sparks", px, py, pz, (1.5 + 2 * k) * math.min(b.size / T.SIZE * 2, 1), R, G, B, 255, (b.age * 2 + n * 0.25) % 1)
             end
         end
     end
