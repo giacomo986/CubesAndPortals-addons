@@ -22,6 +22,7 @@ core.net.open()
 local T = require("@self/timeline")
 local F = require("@self/faces")
 local Talk = require("@self/talk")
+local V = require("@self/voices")   -- her recorded lines, and the words of them, by vela/voce/make_voce.py
 F.borrow("vela", { "angry", "angry", "scared" })
 local HULL, RIG = core.model_id("morsalto:hull"), core.model_id("morsalto:rig")
 local THING = "incontro_vela:ship"
@@ -39,6 +40,7 @@ local RANGE = 170                        -- nodes the whistle and the scream car
 local YARD = { 1.5, 12.5, -7.25 }        -- where her rope is tied: the mizzen's yard, on her right
 local DOWN_AT = 3.2                      -- nodes from the player she lands
 local TALK_FOR = 900                     -- ticks she waits for the player to come near, before she gives up
+local MURMUR = 32                        -- ticks vela_mormorio.ogg lasts: for a line with no recording
 local NEAR = 6                           -- nodes: near enough to talk
 
 type Arrival = {
@@ -56,6 +58,10 @@ type Arrival = {
 }
 local arrivals: { [number]: Arrival } = {}   -- by the player it is for
 local breaches = 0
+-- Each player's language for her voice and her words: Italian, as the scene is
+-- written, or the one said with "/incontro_vela en". The server is not told
+-- which one the game is in (the engine's TODO.md, "Story"): when it is, here.
+local langs: { [number]: string } = {}
 
 local function ease(k: number): number
     k = math.clamp(k, 0, 1)
@@ -244,14 +250,15 @@ end)
 local function talk(a: Arrival)
     local face = a.face
     if a.vela == nil or face == nil then return end
+    local v = V[langs[a.player] or "it"]
     local actors: { [string]: Talk.Actor } = {
-        vela = { id = a.vela, name = "Vela", colour = "110,215,200", voice = "vela:vela_talk", beat = 28, up = 1.6, face = face },
+        vela = { id = a.vela, name = "Vela", colour = "110,215,200", voice = "incontro_vela:vela_mormorio", beat = MURMUR, up = 1.6, face = face, lines = v.lines },
     }
     a.talking = true
     local player = a.player
     Talk.start(player, actors, STEPS, function()
         if arrivals[player] == a then go_up(a) end
-    end)
+    end, v.words)
 end
 
 -- Away: she screams again from the stern, a breach tears open ahead and the
@@ -335,9 +342,11 @@ end
 local function play(player: number)
     if begin(player) then core.notice(player, "Un sibilo, lontano. Sempre più forte...") end
 end
-core.command("incontro_vela", "-- Vela's arrival: her scream tears the sky and her ship comes through", "admin")
+core.command("incontro_vela", "[it | en | pt] -- Vela's arrival: her scream tears the sky and her ship comes through", "admin")
 core.event.on("core:command", function(ev)
-    if ev.name == "incontro_vela" then play(ev.player) end
+    if ev.name ~= "incontro_vela" then return end
+    if V[ev.args] then langs[ev.player] = ev.args end
+    play(ev.player)
 end)
 -- For the story's other mods, to play it when its moment comes (and for a test).
 core.event.define("incontro_vela:play", { fields = { player = "number" }, cancellable = false })

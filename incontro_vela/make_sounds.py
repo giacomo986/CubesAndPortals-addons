@@ -16,6 +16,7 @@ import os
 import random
 import struct
 import subprocess
+import sys
 import tempfile
 import wave
 
@@ -133,5 +134,6 @@ def write(samples, name, peak_at=0.89):
 
 if __name__ == "__main__":
     write(sibilo(random.Random(1)), "vela_sibilo", 0.7)
-    write(urlo(random.Random(2)), "vela_urlo")
+    if "--urlo" in sys.argv:   # the scream heard is her own voice, vela/voce/make_urlo.py; this one takes its place
+        write(urlo(random.Random(2)), "vela_urlo")
     write(squarcio(random.Random(3)), "vela_squarcio")

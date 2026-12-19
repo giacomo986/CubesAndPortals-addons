@@ -1,0 +1,8 @@
+{"vela": {
+ "text": "La nave è ferma da tre giorni. Il vento gira verso nord, e prima di sera saremo di nuovo in volo. Controlla le cime, poi vieni a poppa: ti faccio vedere la rotta.",
+ "seeds": [1, 2, 3, 4],
+ "voices": {
+  "capitana": "A woman of about forty, captain of a pirate ship. Low, full, slightly husky alto voice, weathered by wind and salt. Confident and decisive, a little rough around the edges, but with real warmth underneath. Steady pace, dry humour. Native Italian speaker, natural and realistic, not theatrical.",
+  "salmastra": "A grown woman in her late thirties, a tough sailor used to giving orders over the wind. Medium-low, raspy, smoky female voice with a firm chest tone. Direct, bold, clipped delivery that softens into kindness. Native Italian, natural, not a cartoon.",
+  "bronzo": "A mature woman, forty-five, a seasoned ship's captain. Deep contralto, warm and resonant like bronze, slight gravel at the ends of the phrases. Calm authority, unhurried, protective, a half smile in her voice. Native Italian speaker, realistic."
+ }}}

@@ -1,0 +1,34 @@
+{
+ "battute": [
+  {"it": "Tu! Ti devo la vita.", "en": "You! I owe you my life.", "pt": "Você! Eu te devo a vida."},
+  {"it": "Non ricordi? Il fumo, il ponte in fiamme...", "en": "Don't you remember? The smoke, the deck in flames...", "pt": "Não se lembra? A fumaça, o convés em chamas..."},
+  {"it": "Mi hai tirata fuori tu, dai rottami.", "en": "You're the one who pulled me out of the wreck.", "pt": "Foi você que me tirou dos destroços."},
+  {"it": "Stessa faccia, stessa giacca. Non si mente a un pirata.", "en": "Same face, same jacket. You don't lie to a pirate.", "pt": "Mesma cara, mesma jaqueta. Não se mente para uma pirata."},
+  {"it": "...O forse sei solo stanco. Lo ero anch'io.", "en": "...Or maybe you're just tired. So was I.", "pt": "...Ou talvez seja só cansaço. Eu também estava cansada."},
+  {"it": "Capitana Vela Morsalto. E quella lassù è la Morsalto.", "en": "Captain Vela Morsalto. And that up there is the Morsalto.", "pt": "Capitã Vela Morsalto. E aquela lá em cima é a Morsalto."},
+  {"it": "Muto come quella notte. Neanche allora hai detto una parola.", "en": "Silent as you were that night. You didn't say a word then, either.", "pt": "Em silêncio, como naquela noite. Você também não disse uma palavra."},
+  {"it": "Una sentinella si è presa la mia famiglia. E ha lasciato me a morire.", "en": "A sentinel took my family. And it left me to die.", "pt": "Uma sentinela levou a minha família. E me deixou para morrer."},
+  {"it": "Poi sei arrivato tu. Uno come te, con quegli occhi.", "en": "Then you came along. Someone like you, with those eyes.", "pt": "Aí você apareceu. Alguém como você, com esses olhos."},
+  {"it": "...Eri più alto, però. O forse no.", "en": "...You were taller, though. Or maybe not.", "pt": "...Só que você era mais alto. Ou talvez não."},
+  {"it": "La nave porta il loro nome. E io do la caccia alle sentinelle, mondo dopo mondo.", "en": "The ship bears their name. And I hunt the sentinels, world after world.", "pt": "O navio leva o nome deles. E eu caço as sentinelas, mundo após mundo."},
+  {"it": "Le bestie che fanno la guardia ai pezzi del mondo. Conosco i loro nidi.", "en": "The beasts that guard the pieces of the world. I know where they nest.", "pt": "As feras que guardam os pedaços do mundo. Eu conheço os ninhos delas."},
+  {"it": "Sei tu che hai bisogno di aiuto. Si vede da qui.", "en": "You're the one who needs help. I can see it from here.", "pt": "É você que precisa de ajuda. Dá para ver daqui."},
+  {"it": "Non sei di molte parole, eh?", "en": "Not one for talking, are you?", "pt": "Você não é de muitas palavras, hein?"},
+  {"it": "La Morsalto va dove i portali non arrivano. Isole staccate, pezzi persi tra un mondo e l'altro.", "en": "The Morsalto goes where the portals don't reach. Islands cut loose, pieces lost between one world and the next.", "pt": "A Morsalto vai aonde os portais não chegam. Ilhas soltas, pedaços perdidos entre um mundo e outro."},
+  {"it": "Tieni. Quando ti serve un passaggio, chiamala.", "en": "Here. When you need a ride, call her.", "pt": "Tome. Quando precisar de uma carona, é só chamar."},
+  {"it": "Ti devo la vita. Non lo dimentico.", "en": "I owe you my life. I won't forget it.", "pt": "Eu te devo a vida. Não vou esquecer."},
+  {"it": "E adesso tappati le orecchie.", "en": "And now, cover your ears.", "pt": "E agora, tampe os ouvidos."},
+  {"it": "Capitana Vela Morsalto. E quella nel muro è la Morsalto.", "en": "Captain Vela Morsalto. And that one in the wall is the Morsalto.", "pt": "Capitã Vela Morsalto. E aquela na parede é a Morsalto."},
+  {"it": "Ti devo la vita. E i debiti, io, li pago subito.", "en": "I owe you my life. And I pay my debts at once.", "pt": "Eu te devo a vida. E as minhas dívidas, eu pago na hora."},
+  {"it": "Questo posto ti mangia vivo. Ti porto fuori.", "en": "This place will eat you alive. I'm getting you out.", "pt": "Este lugar te devora vivo. Vou te tirar daqui."},
+  {"it": "Tieniti forte. E tappati le orecchie.", "en": "Hold on tight. And cover your ears.", "pt": "Segure firme. E tampe os ouvidos."},
+  {"it": "Siamo pari. Quella è la tua porta.", "en": "We're even. That's your door.", "pt": "Estamos quites. Aquela é a sua porta."}
+ ],
+ "risposte": [
+  {"it": "Ci conosciamo?", "en": "Do we know each other?", "pt": "A gente se conhece?"},
+  {"it": "Non sono io.", "en": "It wasn't me.", "pt": "Não fui eu."},
+  {"it": "Chi sei?", "en": "Who are you?", "pt": "Quem é você?"},
+  {"it": "Sentinelle?", "en": "Sentinels?", "pt": "Sentinelas?"},
+  {"it": "Posso aiutarti?", "en": "Can I help you?", "pt": "Posso ajudar?"}
+ ]
+}

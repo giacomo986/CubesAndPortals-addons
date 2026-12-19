@@ -38,6 +38,7 @@ export type Step = {
 export type Scene = {
     player: number, actors: { [string]: Actor },
     todo: { Step },                -- what is left, the next one first
+    words: { [string]: string },   -- what the player reads instead, by the text as the scene has it
     ends: number, reads: number,   -- when this step is over, and when a click may end it
     ask: { { any } }?, silent: { Step }?,
     speaker: string, to: string?, away: string?, murmurs: number, murmur_at: number,
@@ -59,12 +60,12 @@ local function close(s: Scene, whole: boolean)
     s.done(s, whole)
 end
 
-function T.start(player: number, actors: { [string]: Actor }, steps: { Step }, done: (Scene, boolean) -> ())
+function T.start(player: number, actors: { [string]: Actor }, steps: { Step }, done: (Scene, boolean) -> (), words: { [string]: string }?)
     local old = playing[player]
     if old then close(old, false) end
     playing[player] = {
         player = player, actors = actors, todo = table.clone(steps), ends = 0, reads = 0,
-        speaker = "", murmurs = 0, murmur_at = 0, done = done,
+        speaker = "", murmurs = 0, murmur_at = 0, done = done, words = words or {},
     }
 end
 
@@ -98,7 +99,8 @@ local function begin(s: Scene, step: Step)
     local a = if step.who then s.actors[step.who] else nil
     if a and step.look then F.feel(a.face, step.look, 0) end
     if a and step.say then
-        local letters = utf8.len(step.say) or #step.say
+        local text = s.words[step.say] or step.say
+        local letters = utf8.len(text) or #text
         local said = math.ceil(letters / CHARS)
         local line = if a.lines then a.lines[step.say] else nil
         local voiced: number
@@ -118,12 +120,12 @@ local function begin(s: Scene, step: Step)
         F.talk(a.face, voiced)
         s.reads = now + 4
         s.ends = now + math.max(said, voiced) + READ + math.floor(letters * READ_CHAR)
-        send(s, "say", a.name, a.colour, tostring(said), step.say)
+        send(s, "say", a.name, a.colour, tostring(said), text)
     elseif step.ask then
         s.ask, s.silent = step.ask, step.silent
         s.ends = now + ANSWER_FOR
         local texts = {}
-        for _, answer in step.ask do table.insert(texts, answer[1]) end
+        for _, answer in step.ask do table.insert(texts, s.words[answer[1]] or answer[1]) end
         send(s, "ask", table.unpack(texts))
     elseif step.wait then
         s.speaker, s.murmurs = step.who or "", 0
