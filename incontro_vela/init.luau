@@ -4,7 +4,7 @@
 -- grows and turns into Vela's scream: the scream wears thin the fabric between
 -- the worlds so that a whole ship can come through. A breach shows in the sky,
 -- tears open at the top of it, and the Morsalto sails out, Vela at the stern
--- with her brass arm out ahead, showing the way. The ship stops over the
+-- with her brass arm out ahead and her cutlass drawn, showing the way. The ship stops over the
 -- player, side on, and after a while sails off. Only the arrival, so far:
 -- /incontro_vela plays it, ahead of where one looks.
 --
@@ -22,6 +22,8 @@ F.borrow("vela", { "angry", "angry", "scared" })
 local HULL, RIG = core.model_id("morsalto:hull"), core.model_id("morsalto:rig")
 local THING = "incontro_vela:ship"
 core.ecs.component(THING, { "part" })
+core.register_item("incontro_vela:sabre", 1)   -- drawn in her brass fist: make_sabre.py
+core.register_model("incontro_vela:sabre_held", "sabre_held.gltf")
 
 local AHEAD, ASIDE, HIGH = 50, -10, 7    -- nodes from the player: where the breach is, and her keel over them
 local MIDDLE = 6                         -- the breach's middle over her keel: masts and all go through
@@ -117,7 +119,7 @@ local function come_through(a: Arrival)
     if id == 0 then return end
     a.vela = id
     core.mob_ride(id, a.ship, STERN[1], STERN[2], STERN[3])
-    core.mob_act(id, "point", "")
+    core.mob_act(id, "point", "incontro_vela:sabre")
     local face = F.new(id, "vela")
     a.face = face
     F.feel(face, "angry", 0)

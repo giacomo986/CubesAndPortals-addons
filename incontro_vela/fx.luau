@@ -13,7 +13,7 @@ local R, G, B = T.COLOUR[1], T.COLOUR[2], T.COLOUR[3]
 -- Carried on between two lines at the ship's speed, so it does not stutter.
 type Shot = { x: number, y: number, z: number, vx: number, vz: number, yaw: number }
 local shot: Shot? = nil
-local SIDE, AHEAD, UP, AIM = 2.2, 3.8, 0.9, 1.25   -- metres from her feet; AIM: the height looked at
+local SIDE, AHEAD, UP, AIM = 3.4, 2.0, 0.9, 1.25   -- metres from her feet; AIM: the height looked at
 
 core.event.on("core:net_message", function(ev)
     local w = string.split(ev.text, "\t")

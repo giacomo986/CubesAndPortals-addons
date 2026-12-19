@@ -276,7 +276,7 @@ def helm(t):   # both hands on the wheel, easing it one way and back, her eyes o
 def point(t):   # at the stern as her ship comes through: the brass arm out ahead, showing the way
     wind = math.sin(t * 2 * math.pi)
     keys = {"chest": {"r": (0.1, -0.12, 0.02 * wind)}, "head": {"r": (-0.1, -0.1, 0)},
-            "upper_arm_R": {"r": (1.9 + 0.03 * wind, 0, -0.45)}, "forearm_R": {"r": (0.12, 0, 0)},
+            "upper_arm_R": {"r": (1.6 + 0.03 * wind, 0, -0.45)}, "forearm_R": {"r": (0.05, 0, 0)},
             "upper_arm_L": {"r": (-0.15, 0, 0.7)}, "forearm_L": {"r": (1.2, 0, 0)},
             "thigh_L": {"r": (0.45, 0, 0.1)}, "shin_L": {"r": (-0.25, 0, 0)},
             "thigh_R": {"r": (-0.2, 0, -0.1)}, "shin_R": {"r": (0.05, 0, 0)}}
