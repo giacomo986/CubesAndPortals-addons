@@ -4,7 +4,7 @@
 -- and facing ex ey ez, and timeline.luau says the rest. Over the mod's channel.
 local T = require("./timeline")
 
-type Breach = { x: number, y: number, z: number, ex: number, ey: number, ez: number, age: number }
+type Breach = { x: number, y: number, z: number, ex: number, ey: number, ez: number, age: number, out: boolean }
 local breaches: { [string]: Breach } = {}
 local R, G, B = T.COLOUR[1], T.COLOUR[2], T.COLOUR[3]
 
@@ -13,10 +13,31 @@ local R, G, B = T.COLOUR[1], T.COLOUR[2], T.COLOUR[3]
 -- Carried on between two lines at the ship's speed, so it does not stutter.
 type Shot = { x: number, y: number, z: number, vx: number, vz: number, yaw: number }
 local shot: Shot? = nil
+-- The rope Vela swings on ("rope x y z x2 y2 z2": from the yard to her hand,
+-- "rope_off"), and the dust where she lands ("dust x y z").
+local rope: { number }? = nil
+type Puff = { x: number, y: number, z: number, dx: number, dz: number, size: number, age: number, life: number }
+local puffs: { Puff } = {}
+
 local SIDE, AHEAD, UP, AIM = 3.4, 2.0, 0.9, 1.25   -- metres from her feet; AIM: the height looked at
 
 core.event.on("core:net_message", function(ev)
     local w = string.split(ev.text, "\t")
+    if w[1] == "rope" and #w >= 7 then
+        rope = { tonumber(w[2]) or 0, tonumber(w[3]) or 0, tonumber(w[4]) or 0, tonumber(w[5]) or 0, tonumber(w[6]) or 0, tonumber(w[7]) or 0 }
+        return
+    elseif w[1] == "rope_off" then
+        rope = nil
+        return
+    elseif w[1] == "dust" and #w >= 4 then
+        local x, y, z = tonumber(w[2]) or 0, tonumber(w[3]) or 0, tonumber(w[4]) or 0
+        for n = 1, 12 do
+            local a = n / 12 * math.pi * 2
+            table.insert(puffs, { x = x, y = y + 0.1, z = z, dx = math.cos(a) * 1.6, dz = math.sin(a) * 1.6,
+                                  size = 0.25 + math.random() * 0.15, age = 0, life = 0.8 + math.random() * 0.5 })
+        end
+        return
+    end
     if w[1] == "shot" and #w >= 7 then
         shot = { x = tonumber(w[2]) or 0, y = tonumber(w[3]) or 0, z = tonumber(w[4]) or 0,
                  vx = tonumber(w[5]) or 0, vz = tonumber(w[6]) or 0, yaw = tonumber(w[7]) or 0 }
@@ -29,7 +50,7 @@ core.event.on("core:net_message", function(ev)
     if w[1] == "open" and #w >= 8 then
         breaches[w[2]] = {
             x = tonumber(w[3]) or 0, y = tonumber(w[4]) or 0, z = tonumber(w[5]) or 0,
-            ex = tonumber(w[6]) or 0, ey = tonumber(w[7]) or 0, ez = tonumber(w[8]) or 0, age = 0,
+            ex = tonumber(w[6]) or 0, ey = tonumber(w[7]) or 0, ez = tonumber(w[8]) or 0, age = 0, out = w[9] == "out",
         }
     elseif w[1] == "stop" then
         breaches[w[2] or ""] = nil
@@ -50,28 +71,52 @@ core.event.on("core:tick", function(ev)
         local pitch = math.clamp(math.deg(math.asin(-ly / far)), 10, 89)
         core.fixed_view(s.x, s.y + AIM, s.z, far, yaw, pitch, 45, 0)
     end
+    for i = #puffs, 1, -1 do
+        local p = puffs[i]
+        p.age += ev.dt
+        p.x += p.dx * ev.dt * (1 - p.age / p.life)
+        p.z += p.dz * ev.dt * (1 - p.age / p.life)
+        p.y += 0.3 * ev.dt
+        if p.age >= p.life then table.remove(puffs, i) end
+    end
     for id, b in breaches do
         b.age += ev.dt
-        if b.age > T.SHUT_TO + 0.5 then breaches[id] = nil end
+        if b.age > (if b.out then T.OUT_SHUT - T.OUT_OPEN else T.SHUT_TO) + 0.5 then breaches[id] = nil end
     end
 end)
 
 core.render.pass("incontro_vela:fx", 40, function()
+    local r = rope
+    if r then   -- a line of little boxes, sagging a little
+        local dx, dy, dz = r[4] - r[1], r[5] - r[2], r[6] - r[3]
+        local n = math.clamp(math.floor(math.sqrt(dx * dx + dy * dy + dz * dz) / 0.12), 2, 200)
+        for i = 0, n do
+            local k = i / n
+            local sag = math.sin(k * math.pi) * 0.4
+            core.render.box(r[1] + dx * k, r[2] + dy * k - sag, r[3] + dz * k, 0.07, 0.07, 0.07, 150, 120, 80, 255)
+        end
+    end
+    for _, p in puffs do
+        local k = p.age / p.life
+        core.render.fx("smoke", p.x, p.y, p.z, p.size * (1 + k * 1.5), 150, 140, 120, 200, k)
+    end
     for _, b in breaches do
-        local t = T.breach(b.age)
+        local t = if b.out then T.breach_out(b.age) else T.breach(b.age)
+        local tear = if b.out then T.OUT_FLASH - T.OUT_OPEN else T.TEAR
         -- Its light on the sky round it: faint while it is only a glimpse,
         -- strong once open, and a burst as she comes through.
         local open = math.clamp((t - 0.12) / 0.2, 0, 1) * (1 - math.clamp((t - 0.8) / 0.15, 0, 1))
         local glimpse = math.clamp(t / 0.14, 0, 1) * 0.35
-        local burst = math.exp(-((b.age - T.TEAR) / 0.35) ^ 2)
+        local burst = math.exp(-((b.age - tear) / 0.35) ^ 2)
         core.render.fx("glow", b.x, b.y, b.z, T.SIZE * 2.2, R, G, B, math.floor(255 * math.min(glimpse + 0.5 * open, 1)), 0)
         core.render.fx("breach", b.x, b.y, b.z, T.SIZE, R, G, B, 255, t, b.ex, b.ey, b.ez)
         if burst > 0.01 then
             core.render.fx("glow", b.x, b.y, b.z, T.SIZE * 1.5, 230, 255, 250, math.floor(190 * burst), 0)
         end
         -- The fabric trembling under the scream: sparks off the rim, more as it rises.
-        if b.age > T.TURN_FROM and b.age < T.TEAR + 1 then
-            local k = (b.age - T.TURN_FROM) / (T.TEAR - T.TURN_FROM)
+        local from = if b.out then 0 else T.TURN_FROM
+        if b.age > from and b.age < tear + 1 then
+            local k = math.clamp((b.age - from) / (tear - from), 0, 1)
             local spin = b.age * 1.7
             for n = 0, 3 do
                 local a = spin + n * math.pi / 2

@@ -13,8 +13,18 @@ T.CRUISE = 3.6         -- seconds the ship keeps her speed out of it, all of her
 T.BRAKE = 5.0          -- seconds she slows to a stop, turning side on
 T.SHUT_FROM = 16.5     -- the breach closes behind her
 T.SHUT_TO = 18.5
-T.HOLD = 14.0          -- seconds she stays there, Vela at the stern pointing the way
-T.LEAVE = 12.0         -- seconds she takes to sail off, before she is taken away
+T.WAIT = 1.5           -- seconds she hangs there before Vela comes down
+T.SWING = 1.8          -- seconds of Vela's swing on a rope, down to the player or back up
+
+-- Going, from when Vela is back at the stern: she screams again, a breach
+-- tears open ahead of the ship, she sails into it and it shuts behind her.
+T.OUT_SCREAM = 1.0     -- her scream begins
+T.OUT_OPEN = 2.0       -- the breach shows ahead
+T.OUT_FLASH = 4.5      -- torn open
+T.OUT_GONE = 10.0      -- the stern through: the ship and Vela are taken away
+T.OUT_SHUT = 12.0      -- the breach shut
+T.OUT_AHEAD = 24       -- metres from the keel's middle to the breach's
+T.OUT_TOP = 9          -- m/s she sails into it
 
 T.SHOT_FROM = 15.6     -- the camera on Vela, close, as the stern comes out of the breach
 T.SHOT_TO = 19.8       -- and back to the eye
@@ -35,6 +45,14 @@ function T.breach(s: number): number
     if s < T.TEAR then return lerp(0.14, 0.483, (s - T.SWELL) / (T.TEAR - T.SWELL)) end
     if s < T.SHUT_FROM then return lerp(0.483, 0.8, (s - T.TEAR) / (T.SHUT_FROM - T.TEAR)) end
     return lerp(0.8, 1, (s - T.SHUT_FROM) / (T.SHUT_TO - T.SHUT_FROM))
+end
+
+-- The same for the breach she leaves by, from when it shows: quicker, no glimpse.
+function T.breach_out(s: number): number
+    local open, flash, gone, shut = 0, T.OUT_FLASH - T.OUT_OPEN, T.OUT_GONE - T.OUT_OPEN, T.OUT_SHUT - T.OUT_OPEN
+    if s < flash then return 0.483 * math.clamp((s - open) / flash, 0, 1) end
+    if s < gone then return 0.483 + (0.8 - 0.483) * (s - flash) / (gone - flash) end
+    return 0.8 + 0.2 * math.clamp((s - gone) / (shut - gone), 0, 1)
 end
 
 return T
