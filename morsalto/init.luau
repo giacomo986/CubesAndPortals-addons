@@ -9,7 +9,10 @@
 -- "/morsalto equipaggio" takes the story's characters near the caller aboard,
 -- "/morsalto sbarca" puts them down again; one called from her deck is on it.
 -- Aboard they walk about, stop and look at the sea (crew.luau); Vela goes to
--- the wheel and stays there, or beside whoever takes it.
+-- the wheel and stays there, or beside whoever takes it. Her own four sailors
+-- (make_crew.py) come aboard with her and go with her: Bartolo the boatswain,
+-- Nina the lookout at the bow, Ferro the gunner and Tappo the ship's boy with
+-- his mop; "sbarca" leaves them aboard.
 --
 -- She is the engine's flying vehicle (core.craft, "rotor"), which is one box,
 -- twenty metres long at most: the deck is its top. Rail, cabin, masts, bow and
@@ -111,7 +114,45 @@ type Ship = {
     lean: number,                                  -- radians she leans to her right
     still: boolean,                                -- let go of: she stays where she is
     crew: { [number]: C.Hand },                    -- the characters aboard (crew.luau)
+    sailors: { [number]: string },                 -- of them, her own crew, by id: which of them
 }
+
+-- Her own crew (make_crew.py): they come with her and go with her. Where each
+-- one is on the deck when she comes, a post that is theirs if any (right,
+-- ahead, turned by), what they do standing still, and what they say to
+-- whoever comes up to them.
+type Sailor = { at: { number }, post: { number }?, idle: string?, lines: { string } }
+local SAILORS: { [string]: Sailor } = {
+    nostromo = { at = { 1.6, -1.5 }, lines = {
+        "Bartolo (nostromo): Tieni le mani lontane dalle cime, o torni a casa con un dito in meno.",
+        "Bartolo: Il vento fra i mondi non soffia mai due volte uguale. Lo dice la capitana, e ha ragione.",
+        "Bartolo: Trent'anni di mare, e adesso navigo nell'aria. Il mio mare? Sparito, come la famiglia di lei.",
+    } },
+    vedetta = { at = { 0.8, 9.2 }, post = { 0, 10.4, 0 }, idle = "lookout", lines = {
+        "Nina (vedetta): Niente squarci all'orizzonte... per ora.",
+        "Nina: Da quassu' i portali si vedono prima che si aprano. Brillano come lucciole.",
+        "Nina: Se avvisto una sentinella, sei il secondo a saperlo. Dopo la capitana.",
+    } },
+    cannoniere = { at = { -2, 3.6 }, lines = {
+        "Ferro (cannoniere): I cannoni li carico io. Polvere di cristallo: il botto e' blu.",
+        "Ferro: Questa lente me l'ha montata la capitana. Ci vedo attraverso il fumo... quasi.",
+        "Ferro: Parla piu' forte. Le orecchie non sono piu' quelle di una volta.",
+    } },
+    mozzo = { at = { 1.6, 4.6 }, idle = "swab", lines = {
+        "Tappo (mozzo): Attento, e' bagnato! L'ho appena lavato!",
+        "Tappo: Un giorno avro' anch'io una nave tutta mia.",
+        "Tappo: La capitana mi ha trovato in una citta' che cadeva a pezzi. Adesso la casa e' questa.",
+    } },
+}
+for name in SAILORS do
+    core.register_mob(`morsalto:{name}`, core.register_model(`morsalto:{name}`, `{name}.gltf`), 20, 2.0, "worker", 0)
+end
+local TALK, AGAIN = 2.2, 600   -- metres: how near one comes to be spoken to; ticks before the same one speaks again
+local acting: { [number]: string } = {}   -- a sailor's clip, as last told
+local spoke: { [number]: number } = {}    -- the tick a sailor last spoke
+local said: { [number]: number } = {}     -- which line a sailor said last
+local ticks = 0
+
 local ships: { [number]: Ship } = {}   -- by the player who called her
 
 local planted: { [number]: boolean } = {}   -- whose jump is taken (plant)
@@ -308,6 +349,30 @@ local function carry(s: Ship, pose: CraftPose, dt: number)
         local x, y, z = core.mob_pos(id)
         if who and x then core.play_sound(`{who}:step`, x, y, z) end
     end)
+    -- Her crew: at their post or standing still, what they do there; a word to whoever comes up.
+    for id, name in s.sailors do
+        local hand, sailor = s.crew[id], SAILORS[name]
+        if hand == nil then
+            s.sailors[id] = nil
+            continue
+        end
+        local still = #hand.to == 0
+        local want = if sailor.idle and still and (sailor.post == nil or hand.there) then sailor.idle else ""
+        if want ~= (acting[id] or "") then
+            acting[id] = if want == "" then nil else want
+            core.mob_act(id, want, "")
+        end
+        if not still or ticks - (spoke[id] or -AGAIN) < AGAIN then continue end
+        for _, p in core.players() do
+            local right, ahead, up = place_on(s, p)
+            if right and math.abs(up) < 2 and (right - hand.r) ^ 2 + (ahead - hand.a) ^ 2 < TALK * TALK then
+                said[id] = (said[id] or 0) % #sailor.lines + 1
+                spoke[id] = ticks
+                core.notice(p, sailor.lines[said[id]])
+                break
+            end
+        end
+    end
     local sr, cr = math.sin(pose.roll), math.cos(pose.roll)
     for id, at in s.crew do
         if core.mob_kind(id) == "vela:vela" then
@@ -327,10 +392,12 @@ local function carry(s: Ship, pose: CraftPose, dt: number)
     end
 end
 
--- Everybody of the crew down where she was called from, side by side.
+-- Everybody of the crew down where she was called from, side by side; her own
+-- sailors stay aboard.
 local function ashore(s: Ship)
     local n = 0
     for id in s.crew do
+        if s.sailors[id] then continue end
         n += 1
         core.mob_ride(id, 0)
         if steering[id] then
@@ -338,8 +405,20 @@ local function ashore(s: Ship)
             core.mob_act(id, "", "")
         end
         core.mob_place(id, s.x + (n - 1) % 3 - 1, s.y, s.z + 1 + (n - 1) // 3)
+        s.crew[id] = nil
     end
-    s.crew = {}
+end
+
+-- Her sailors aboard as she comes, each where they belong.
+local function man(s: Ship, pose: CraftPose)
+    for name, sailor in SAILORS do
+        local x, y, z = on_her(pose, sailor.at[1], DECK + 0.1, sailor.at[2])
+        local id = core.spawn_mob(`morsalto:{name}`, x, y, z)
+        if id == 0 then continue end
+        embark(s, id, sailor.at[1], sailor.at[2])
+        s.sailors[id] = name
+        if sailor.post then s.crew[id].post = sailor.post end
+    end
 end
 
 local function away(player: number)
@@ -356,6 +435,10 @@ local function away(player: number)
         end
     end
     ashore(s)
+    for id in s.sailors do   -- hers go with her
+        acting[id], spoke[id], said[id] = nil, nil, nil
+        core.mob_remove(id)
+    end
     for _, part in s.parts do core.ecs.kill(part) end
     core.ecs.kill(s.rig)
     core.ecs.kill(s.id)
@@ -381,7 +464,7 @@ local function come(player: number)
     local id, rig = thing(HULL, sx, sy, sz, yaw), thing(RIG, sx, sy, sz, yaw)
     core.craft.make(id, "rotor", 20000, HALF_W, DECK / 2, HALF_L, 0.1, TOP * 2, TURN)
     core.craft.mount(rig, id, 0, 0, 0)
-    local s: Ship = { id = id, rig = rig, parts = {}, x = x, y = y, z = z, up = 0, pilot = nil, keys = { 0, 0, 0 }, turn = 0, lean = 0, still = false, crew = {} }
+    local s: Ship = { id = id, rig = rig, parts = {}, x = x, y = y, z = z, up = 0, pilot = nil, keys = { 0, 0, 0 }, turn = 0, lean = 0, still = false, crew = {}, sailors = {} }
     local at = core.craft.pose(id)
     if at == nil then return end
     for i, b in SOLID do
@@ -390,6 +473,7 @@ local function come(player: number)
         core.craft.make(s.parts[i], "rotor", 10, b[5], b[6], b[7], 0.1, 80, 4)   -- ten kilos: she does not feel them
     end
     ships[player] = s
+    man(s, at)
 end
 
 -- On her deck, beside the mainmast, towards the stern, looking ahead.
@@ -416,8 +500,7 @@ core.event.on("core:used", function(ev)
 end)
 
 core.command("morsalto", "[sali | timone | scendi | equipaggio | sbarca | via] -- the Morsalto flies over you; sali: on her deck, timone: at the wheel, scendi: back down, equipaggio: the characters near you aboard, sbarca: them back down, via: away", "admin")
-core.event.on("core:command", function(ev)
-    if ev.name ~= "morsalto" then return end
+local function order(ev: { player: number, args: string })
     local s = ships[ev.player]
     local pose = s and seen(s)
     if ev.args == "via" then
@@ -451,7 +534,13 @@ core.event.on("core:command", function(ev)
             core.player_place(ev.player, s.x, s.y, s.z)
         end
     end
+end
+core.event.on("core:command", function(ev)
+    if ev.name == "morsalto" then order(ev) end
 end)
+-- For the story's other mods, to call her or give her an order as the command does (and for a test).
+core.event.define("morsalto:order", { fields = { player = "number", args = "string" }, cancellable = false })
+core.event.on("morsalto:order", order)
 
 core.event.on("core:net_message", function(ev)
     local mine: Ship? = nil
@@ -540,6 +629,7 @@ local function alone(s: Ship, pose: CraftPose): (number, number, number)
 end
 
 core.event.on("core:tick", function(ev)
+    ticks += 1
     local dt = math.max(ev.dt, 0.001)
     plant()
     for player, s in ships do
