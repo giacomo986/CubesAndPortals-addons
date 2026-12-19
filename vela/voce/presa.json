@@ -4,760 +4,760 @@
    "file": "vela_incontro_01_it.ogg",
    "lang": "it",
    "say": "Tu! Ti devo la vita.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 1.57,
+   "seconds": 2.0,
    "whisper": "Tu ti devo la vita.",
    "match": 1.0,
-   "pitch": 232
+   "pitch": 201
   },
   {
    "file": "vela_incontro_01_en.ogg",
    "lang": "en",
    "say": "You! I owe you my life.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.24,
+   "seconds": 2.22,
    "whisper": "You. I owe you my life.",
    "match": 1.0,
-   "pitch": 226
+   "pitch": 149
   },
   {
    "file": "vela_incontro_01_pt.ogg",
    "lang": "pt",
    "say": "Você! Eu te devo a vida.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.38,
+   "seconds": 2.31,
    "whisper": "Você. Eu te devo a vida.",
    "match": 1.0,
-   "pitch": 214
+   "pitch": 176
   },
   {
    "file": "vela_incontro_02_it.ogg",
    "lang": "it",
    "say": "Non ricordi? Il fumo, il ponte in fiamme...",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.01,
-   "whisper": "Non ricordi, il fumo, il ponte in fiamme...",
+   "seconds": 3.54,
+   "whisper": "Non ricordi il fumo, il ponte in fiamme.",
    "match": 1.0,
-   "pitch": 227
+   "pitch": 160
   },
   {
    "file": "vela_incontro_02_en.ogg",
    "lang": "en",
    "say": "Don't you remember? The smoke, the deck in flames...",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.05,
-   "whisper": "Don't you remember? The smoke, the deck in flames.",
+   "seconds": 4.19,
+   "whisper": "Don't you remember the smoke, the deck in flames?",
    "match": 1.0,
-   "pitch": 226
+   "pitch": 154
   },
   {
    "file": "vela_incontro_02_pt.ogg",
    "lang": "pt",
    "say": "Não se lembra? A fumaça, o convés em chamas...",
-   "voice": "vela_salmastra_s2",
-   "seed": 11,
-   "seconds": 3.42,
-   "whisper": "Não se lembra! A fumaça o convés em chamas.",
+   "voice": "vela_notte_s2",
+   "seed": 23,
+   "seconds": 4.04,
+   "whisper": "Não se lembra a fumaça, o convés em chamas?",
    "match": 1.0,
-   "pitch": 230
+   "pitch": 159
   },
   {
    "file": "vela_incontro_03_it.ogg",
    "lang": "it",
    "say": "Mi hai tirata fuori tu, dai rottami.",
-   "voice": "vela_salmastra_s2",
-   "seed": 37,
-   "seconds": 2.18,
-   "whisper": "Mi hai tirata fuori tu, dai rottami.",
+   "voice": "vela_notte_s2",
+   "seed": 89,
+   "seconds": 2.12,
+   "whisper": "mi hai tirata fuori tu dai rottami.",
    "match": 1.0,
-   "pitch": 210
+   "pitch": 184
   },
   {
    "file": "vela_incontro_03_en.ogg",
    "lang": "en",
    "say": "You're the one who pulled me out of the wreck.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.37,
+   "seconds": 2.6,
    "whisper": "You're the one who pulled me out of the wreck.",
    "match": 1.0,
-   "pitch": 210
+   "pitch": 183
   },
   {
    "file": "vela_incontro_03_pt.ogg",
    "lang": "pt",
    "say": "Foi você que me tirou dos destroços.",
-   "voice": "vela_salmastra_s2",
-   "seed": 23,
-   "seconds": 1.9,
+   "voice": "vela_notte_s2",
+   "seed": 11,
+   "seconds": 2.2,
    "whisper": "Foi você que me tirou dos destroços.",
    "match": 1.0,
-   "pitch": 186
+   "pitch": 169
   },
   {
    "file": "vela_incontro_04_it.ogg",
    "lang": "it",
    "say": "Stessa faccia, stessa giacca. Non si mente a un pirata.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.94,
+   "seconds": 4.32,
    "whisper": "stessa faccia, stessa giacca, non si mente a un pirata.",
    "match": 1.0,
-   "pitch": 196
+   "pitch": 162
   },
   {
    "file": "vela_incontro_04_en.ogg",
    "lang": "en",
    "say": "Same face, same jacket. You don't lie to a pirate.",
-   "voice": "vela_salmastra_s2",
-   "seed": 11,
-   "seconds": 3.77,
-   "whisper": "Same face, same jacket, you don't lie to a pirate.",
+   "voice": "vela_notte_s2",
+   "seed": 173,
+   "seconds": 4.37,
+   "whisper": "Same face, same jacket. You don't lie to a pirate.",
    "match": 1.0,
-   "pitch": 204
+   "pitch": 158
   },
   {
    "file": "vela_incontro_04_pt.ogg",
    "lang": "pt",
    "say": "Mesma cara, mesma jaqueta. Não se mente para uma pirata.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 4.34,
-   "whisper": "Mesma cara, mesma jaqueta. Não se mente para uma pirata.",
+   "seconds": 3.99,
+   "whisper": "Mesma cara, mesma jaqueta, não se mente para uma pirata.",
    "match": 1.0,
-   "pitch": 229
+   "pitch": 160
   },
   {
    "file": "vela_incontro_05_it.ogg",
    "lang": "it",
    "say": "...O forse sei solo stanco. Lo ero anch'io.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.73,
+   "seconds": 2.93,
    "whisper": "o forse sei solo stanco, lo ero anch'io.",
    "match": 1.0,
-   "pitch": 205
+   "pitch": 151
   },
   {
    "file": "vela_incontro_05_en.ogg",
    "lang": "en",
    "say": "...Or maybe you're just tired. So was I.",
-   "voice": "vela_salmastra_s2",
-   "seed": 23,
-   "seconds": 2.8,
-   "whisper": "Or maybe you're just tired, so was I.",
+   "voice": "vela_notte_s2",
+   "seed": 11,
+   "seconds": 3.22,
+   "whisper": "Or maybe you're just tired. So was I.",
    "match": 1.0,
-   "pitch": 210
+   "pitch": 157
   },
   {
    "file": "vela_incontro_05_pt.ogg",
    "lang": "pt",
    "say": "...Ou talvez seja só cansaço. Eu também estava cansada.",
-   "voice": "vela_salmastra_s2",
-   "seed": 11,
-   "seconds": 3.32,
+   "voice": "vela_notte_s2",
+   "seed": 23,
+   "seconds": 5.64,
    "whisper": "Ou talvez seja só cansaço. Eu também estava cansada.",
    "match": 1.0,
-   "pitch": 228
+   "pitch": 163
   },
   {
    "file": "vela_incontro_06_it.ogg",
    "lang": "it",
    "say": "Capitana Vela Morsalto. E quella lassù è la Morsalto.",
-   "voice": "vela_salmastra_s2",
-   "seed": 23,
-   "seconds": 3.59,
-   "whisper": "Capitana Vela Morsalto, e quella lassù è la Morsalto.",
-   "match": 1.0,
-   "pitch": 245
+   "voice": "vela_notte_s2",
+   "seed": 11,
+   "seconds": 4.63,
+   "whisper": "Capitana ve la morsalto e quella lassù è la morsalto.",
+   "match": 0.84,
+   "pitch": 183
   },
   {
    "file": "vela_incontro_06_en.ogg",
    "lang": "en",
    "say": "Captain Vela Morsalto. And that up there is the Morsalto.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.71,
-   "whisper": "Captain Vela Morsalto and that up there is the Morsalto.",
+   "seconds": 4.05,
+   "whisper": "Captain Vela Morsalto, and that up there is the Morsalto.",
    "match": 1.0,
-   "pitch": 198
+   "pitch": 143
   },
   {
    "file": "vela_incontro_06_pt.ogg",
    "lang": "pt",
    "say": "Capitã Vela Morsalto. E aquela lá em cima é a Morsalto.",
-   "voice": "vela_salmastra_s2",
-   "seed": 37,
-   "seconds": 4.2,
-   "whisper": "Capitã Vela Morsalto. E aquela lá em cima é a Morsalto.",
+   "voice": "vela_notte_s2",
+   "seed": 89,
+   "seconds": 3.99,
+   "whisper": "Capitã Vela Morsalto, e aquela lá em cima é a Morsalto.",
    "match": 1.0,
-   "pitch": 210
+   "pitch": 144
   },
   {
    "file": "vela_incontro_07_it.ogg",
    "lang": "it",
    "say": "Muto come quella notte. Neanche allora hai detto una parola.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.57,
+   "seconds": 3.98,
    "whisper": "muto come quella notte, neanche allora hai detto una parola.",
    "match": 1.0,
-   "pitch": 229
+   "pitch": 159
   },
   {
    "file": "vela_incontro_07_en.ogg",
    "lang": "en",
    "say": "Silent as you were that night. You didn't say a word then, either.",
-   "voice": "vela_salmastra_s2",
-   "seed": 37,
-   "seconds": 4.39,
-   "whisper": "Silent as you were that night. You didn't say a word then, either.",
+   "voice": "vela_notte_s2",
+   "seed": 51,
+   "seconds": 4.85,
+   "whisper": "silent as you were that night. You didn't say a word then, either.",
    "match": 1.0,
-   "pitch": 190
+   "pitch": 175
   },
   {
    "file": "vela_incontro_07_pt.ogg",
    "lang": "pt",
    "say": "Em silêncio, como naquela noite. Você também não disse uma palavra.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 4.32,
-   "whisper": "Em silêncio, como naquela noite, você também não disse uma palavra.",
+   "seconds": 4.58,
+   "whisper": "em silêncio, como naquela noite. Você também não disse uma palavra.",
    "match": 1.0,
-   "pitch": 208
+   "pitch": 151
   },
   {
    "file": "vela_incontro_08_it.ogg",
    "lang": "it",
    "say": "Una sentinella si è presa la mia famiglia. E ha lasciato me a morire.",
-   "voice": "vela_salmastra_s2",
-   "seed": 11,
-   "seconds": 3.64,
+   "voice": "vela_notte_s2",
+   "seed": 51,
+   "seconds": 4.56,
    "whisper": "Una sentinella si è presa la mia famiglia e ha lasciato me a morire.",
    "match": 1.0,
-   "pitch": 209
+   "pitch": 161
   },
   {
    "file": "vela_incontro_08_en.ogg",
    "lang": "en",
    "say": "A sentinel took my family. And it left me to die.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.14,
-   "whisper": "A sentinel took my family and it left me to die.",
+   "seconds": 3.47,
+   "whisper": "A sentinel took my family, and it left me to die.",
    "match": 1.0,
-   "pitch": 216
+   "pitch": 165
   },
   {
    "file": "vela_incontro_08_pt.ogg",
    "lang": "pt",
    "say": "Uma sentinela levou a minha família. E me deixou para morrer.",
-   "voice": "vela_salmastra_s2",
-   "seed": 11,
-   "seconds": 3.61,
-   "whisper": "Uma sentinela levou minha família e me deixou para morrer.",
-   "match": 0.95,
-   "pitch": 232
+   "voice": "vela_notte_s2",
+   "seed": 23,
+   "seconds": 3.55,
+   "whisper": "Uma sentinela levou a minha família e me deixou para morrer.",
+   "match": 1.0,
+   "pitch": 170
   },
   {
    "file": "vela_incontro_09_it.ogg",
    "lang": "it",
    "say": "Poi sei arrivato tu. Uno come te, con quegli occhi.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.48,
-   "whisper": "Poi sei arrivato tu, uno come te, con quegli occhi.",
+   "seconds": 4.44,
+   "whisper": "Poi sei arrivato tu, uno come te con quegli occhi.",
    "match": 1.0,
-   "pitch": 227
+   "pitch": 165
   },
   {
    "file": "vela_incontro_09_en.ogg",
    "lang": "en",
    "say": "Then you came along. Someone like you, with those eyes.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.32,
-   "whisper": "Then you came along, someone like you, with those eyes.",
+   "seconds": 4.05,
+   "whisper": "Then you came along, someone like you with those eyes.",
    "match": 1.0,
-   "pitch": 176
+   "pitch": 166
   },
   {
    "file": "vela_incontro_09_pt.ogg",
    "lang": "pt",
    "say": "Aí você apareceu. Alguém como você, com esses olhos.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.96,
-   "whisper": "Aí você apareceu. Alguém como você, com esses olhos.",
+   "seconds": 4.6,
+   "whisper": "Aí você apareceu. Alguém como você com esses olhos.",
    "match": 1.0,
-   "pitch": 195
+   "pitch": 148
   },
   {
    "file": "vela_incontro_10_it.ogg",
    "lang": "it",
    "say": "...Eri più alto, però. O forse no.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.38,
-   "whisper": "Eri più alto però, o forse no.",
+   "seconds": 3.09,
+   "whisper": "Eri più alto, però. O forse no.",
    "match": 1.0,
-   "pitch": 196
+   "pitch": 143
   },
   {
    "file": "vela_incontro_10_en.ogg",
    "lang": "en",
    "say": "...You were taller, though. Or maybe not.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 1.99,
-   "whisper": "You were taller, though, or maybe not.",
+   "seconds": 2.71,
+   "whisper": "You were taller, though. Or maybe not.",
    "match": 1.0,
-   "pitch": 187
+   "pitch": 159
   },
   {
    "file": "vela_incontro_10_pt.ogg",
    "lang": "pt",
    "say": "...Só que você era mais alto. Ou talvez não.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.9,
+   "seconds": 3.05,
    "whisper": "Só que você era mais alto, ou talvez não.",
    "match": 1.0,
-   "pitch": 212
+   "pitch": 177
   },
   {
    "file": "vela_incontro_11_it.ogg",
    "lang": "it",
    "say": "La nave porta il loro nome. E io do la caccia alle sentinelle, mondo dopo mondo.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 5.42,
-   "whisper": "La nave porta il loro nome e io do la caccia alle sentinelle, mondo dopo mondo.",
+   "seconds": 6.35,
+   "whisper": "La nave porta il loro nome, e io do la caccia alle sentinelle, mondo dopo mondo.",
    "match": 1.0,
-   "pitch": 190
+   "pitch": 157
   },
   {
    "file": "vela_incontro_11_en.ogg",
    "lang": "en",
    "say": "The ship bears their name. And I hunt the sentinels, world after world.",
-   "voice": "vela_salmastra_s2",
-   "seed": 23,
-   "seconds": 5.08,
+   "voice": "vela_notte_s2",
+   "seed": 11,
+   "seconds": 5.49,
    "whisper": "The ship bears their name, and I hunt the sentinels world after world.",
    "match": 1.0,
-   "pitch": 201
+   "pitch": 159
   },
   {
    "file": "vela_incontro_11_pt.ogg",
    "lang": "pt",
    "say": "O navio leva o nome deles. E eu caço as sentinelas, mundo após mundo.",
-   "voice": "vela_salmastra_s2",
-   "seed": 23,
-   "seconds": 5.18,
-   "whisper": "O navio leva o nome deles e eu caço as sentinelas, mundo após mundo.",
+   "voice": "vela_notte_s2",
+   "seed": 131,
+   "seconds": 5.52,
+   "whisper": "O navio leva o nome deles, e eu caço as sentinelas, mundo após mundo.",
    "match": 1.0,
-   "pitch": 202
+   "pitch": 162
   },
   {
    "file": "vela_incontro_12_it.ogg",
    "lang": "it",
    "say": "Le bestie che fanno la guardia ai pezzi del mondo. Conosco i loro nidi.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 4.12,
-   "whisper": "Le bestie che fanno la guardia ai pezzi del mondo, conosco i loro nidi.",
+   "seconds": 4.93,
+   "whisper": "le bestie che fanno la guardia ai pezzi del mondo, conosco i loro nidi.",
    "match": 1.0,
-   "pitch": 203
+   "pitch": 159
   },
   {
    "file": "vela_incontro_12_en.ogg",
    "lang": "en",
    "say": "The beasts that guard the pieces of the world. I know where they nest.",
-   "voice": "vela_salmastra_s2",
-   "seed": 11,
-   "seconds": 4.09,
-   "whisper": "The beasts that guard the pieces of the world. I know where they nest.",
+   "voice": "vela_notte_s2",
+   "seed": 23,
+   "seconds": 4.43,
+   "whisper": "The beasts that guard the pieces of the world, I know where they nest.",
    "match": 1.0,
-   "pitch": 218
+   "pitch": 155
   },
   {
    "file": "vela_incontro_12_pt.ogg",
    "lang": "pt",
    "say": "As feras que guardam os pedaços do mundo. Eu conheço os ninhos delas.",
-   "voice": "vela_salmastra_s2",
-   "seed": 11,
-   "seconds": 4.65,
+   "voice": "vela_notte_s2",
+   "seed": 51,
+   "seconds": 4.8,
    "whisper": "As feras que guardam os pedaços do mundo. Eu conheço os ninhos delas.",
    "match": 1.0,
-   "pitch": 242
+   "pitch": 156
   },
   {
    "file": "vela_incontro_13_it.ogg",
    "lang": "it",
    "say": "Sei tu che hai bisogno di aiuto. Si vede da qui.",
-   "voice": "vela_salmastra_s2",
-   "seed": 11,
-   "seconds": 3.29,
-   "whisper": "Sei tu che hai bisogno di aiuto, si vede da qui.",
+   "voice": "vela_notte_s2",
+   "seed": 23,
+   "seconds": 3.71,
+   "whisper": "Sei tu che hai bisogno di aiuto. Si vede da qui.",
    "match": 1.0,
-   "pitch": 208
+   "pitch": 161
   },
   {
    "file": "vela_incontro_13_en.ogg",
    "lang": "en",
    "say": "You're the one who needs help. I can see it from here.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.17,
+   "seconds": 3.08,
    "whisper": "You're the one who needs help. I can see it from here.",
    "match": 1.0,
-   "pitch": 204
+   "pitch": 153
   },
   {
    "file": "vela_incontro_13_pt.ogg",
    "lang": "pt",
    "say": "É você que precisa de ajuda. Dá para ver daqui.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.86,
+   "seconds": 3.88,
    "whisper": "É você que precisa de ajuda. Dá para ver daqui.",
    "match": 1.0,
-   "pitch": 236
+   "pitch": 159
   },
   {
    "file": "vela_incontro_14_it.ogg",
    "lang": "it",
    "say": "Non sei di molte parole, eh?",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 1.44,
+   "seconds": 1.51,
    "whisper": "Non sei di molte parole, eh?",
    "match": 1.0,
-   "pitch": 210
+   "pitch": 166
   },
   {
    "file": "vela_incontro_14_en.ogg",
    "lang": "en",
    "say": "Not one for talking, are you?",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 23,
-   "seconds": 1.81,
+   "seconds": 2.37,
    "whisper": "Not one for talking, are you?",
    "match": 1.0,
-   "pitch": 219
+   "pitch": 158
   },
   {
    "file": "vela_incontro_14_pt.ogg",
    "lang": "pt",
    "say": "Você não é de muitas palavras, hein?",
-   "voice": "vela_salmastra_s2",
-   "seed": 11,
-   "seconds": 1.6,
+   "voice": "vela_notte_s2",
+   "seed": 23,
+   "seconds": 1.86,
    "whisper": "Você não é de muitas palavras, hein?",
    "match": 1.0,
-   "pitch": 233
+   "pitch": 172
   },
   {
    "file": "vela_incontro_15_it.ogg",
    "lang": "it",
    "say": "La Morsalto va dove i portali non arrivano. Isole staccate, pezzi persi tra un mondo e l'altro.",
-   "voice": "vela_salmastra_s2",
-   "seed": 51,
-   "seconds": 5.85,
-   "whisper": "La morsalto va dove i portali non arrivano. Isole staccate, pezzi persi tra un mondo e l'altro.",
-   "match": 1.0,
-   "pitch": 187
+   "voice": "vela_notte_s2",
+   "seed": 23,
+   "seconds": 7.07,
+   "whisper": "L'amor salto va dove i portali non arrivano. Isole staccate, pezzi persi tra un mondo e l'altro.",
+   "match": 0.86,
+   "pitch": 160
   },
   {
    "file": "vela_incontro_15_en.ogg",
    "lang": "en",
    "say": "The Morsalto goes where the portals don't reach. Islands cut loose, pieces lost between one world and the next.",
-   "voice": "vela_salmastra_s2",
-   "seed": 11,
-   "seconds": 7.09,
+   "voice": "vela_notte_s2",
+   "seed": 51,
+   "seconds": 7.51,
    "whisper": "The morsalto goes where the portals don't reach. Islands cut loose, pieces lost between one world and the next.",
    "match": 1.0,
-   "pitch": 212
+   "pitch": 177
   },
   {
    "file": "vela_incontro_15_pt.ogg",
    "lang": "pt",
    "say": "A Morsalto vai aonde os portais não chegam. Ilhas soltas, pedaços perdidos entre um mundo e outro.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 6.04,
+   "seconds": 6.68,
    "whisper": "Amor salto vai aonde os portais não chegam. Ilhas soltas, pedaços perdidos entre um mundo e outro.",
    "match": 0.88,
-   "pitch": 212
+   "pitch": 179
   },
   {
    "file": "vela_incontro_16_it.ogg",
    "lang": "it",
    "say": "Tieni. Quando ti serve un passaggio, chiamala.",
-   "voice": "vela_salmastra_s2",
-   "seed": 23,
-   "seconds": 2.87,
-   "whisper": "Tieni quando ti serve un passaggio chiamala.",
+   "voice": "vela_notte_s2",
+   "seed": 11,
+   "seconds": 4.14,
+   "whisper": "tieni. Quando ti serve un passaggio, chiamala.",
    "match": 1.0,
-   "pitch": 211
+   "pitch": 174
   },
   {
    "file": "vela_incontro_16_en.ogg",
    "lang": "en",
    "say": "Here. When you need a ride, call her.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.54,
+   "seconds": 3.32,
    "whisper": "Here, when you need a ride, call her.",
    "match": 1.0,
-   "pitch": 196
+   "pitch": 151
   },
   {
    "file": "vela_incontro_16_pt.ogg",
    "lang": "pt",
    "say": "Tome. Quando precisar de uma carona, é só chamar.",
-   "voice": "vela_salmastra_s2",
-   "seed": 51,
-   "seconds": 3.67,
-   "whisper": "Tome. Quando precisar de uma carona, é só chamar.",
+   "voice": "vela_notte_s2",
+   "seed": 23,
+   "seconds": 3.51,
+   "whisper": "Tome, quando precisar de uma carona, é só chamar.",
    "match": 1.0,
-   "pitch": 202
+   "pitch": 154
   },
   {
    "file": "vela_incontro_17_it.ogg",
    "lang": "it",
    "say": "Ti devo la vita. Non lo dimentico.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.08,
+   "seconds": 2.41,
    "whisper": "Ti devo la vita, non lo dimentico.",
    "match": 1.0,
-   "pitch": 249
+   "pitch": 183
   },
   {
    "file": "vela_incontro_17_en.ogg",
    "lang": "en",
    "say": "I owe you my life. I won't forget it.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.08,
-   "whisper": "I owe you my life, I won't forget it.",
+   "seconds": 3.03,
+   "whisper": "I owe you my life. I won't forget it.",
    "match": 1.0,
-   "pitch": 212
+   "pitch": 157
   },
   {
    "file": "vela_incontro_17_pt.ogg",
    "lang": "pt",
    "say": "Eu te devo a vida. Não vou esquecer.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.77,
-   "whisper": "Eu te devo a vida. Não vou esquecer.",
+   "seconds": 2.81,
+   "whisper": "Eu te devo a vida, não vou esquecer.",
    "match": 1.0,
-   "pitch": 197
+   "pitch": 145
   },
   {
    "file": "vela_incontro_18_it.ogg",
    "lang": "it",
    "say": "E adesso tappati le orecchie.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 1.66,
+   "seconds": 1.88,
    "whisper": "e adesso tappati le orecchie.",
    "match": 1.0,
-   "pitch": 199
+   "pitch": 158
   },
   {
    "file": "vela_incontro_18_en.ogg",
    "lang": "en",
    "say": "And now, cover your ears.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 1.46,
+   "seconds": 1.68,
    "whisper": "and now cover your ears.",
    "match": 1.0,
-   "pitch": 195
+   "pitch": 187
   },
   {
    "file": "vela_incontro_18_pt.ogg",
    "lang": "pt",
    "say": "E agora, tampe os ouvidos.",
-   "voice": "vela_salmastra_s2",
-   "seed": 71,
-   "seconds": 2.01,
+   "voice": "vela_notte_s2",
+   "seed": 197,
+   "seconds": 2.23,
    "whisper": "E agora, tampe os ouvidos.",
    "match": 1.0,
-   "pitch": 222
+   "pitch": 159
   },
   {
    "file": "vela_incontro_19_it.ogg",
    "lang": "it",
    "say": "Capitana Vela Morsalto. E quella nel muro è la Morsalto.",
-   "voice": "vela_salmastra_s2",
-   "seed": 23,
-   "seconds": 3.89,
-   "whisper": "Capitana Vela Morsalto, e quella nel muro è la Morsalto.",
+   "voice": "vela_notte_s2",
+   "seed": 37,
+   "seconds": 4.73,
+   "whisper": "Capitana Vela Morsalto e quella nel muro è la Morsalto.",
    "match": 1.0,
-   "pitch": 206
+   "pitch": 159
   },
   {
    "file": "vela_incontro_19_en.ogg",
    "lang": "en",
    "say": "Captain Vela Morsalto. And that one in the wall is the Morsalto.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.95,
+   "seconds": 4.17,
    "whisper": "Captain Vela Morsalto, and that one in the wall is the Morsalto.",
    "match": 1.0,
-   "pitch": 224
+   "pitch": 148
   },
   {
    "file": "vela_incontro_19_pt.ogg",
    "lang": "pt",
    "say": "Capitã Vela Morsalto. E aquela na parede é a Morsalto.",
-   "voice": "vela_salmastra_s2",
-   "seed": 89,
-   "seconds": 4.11,
-   "whisper": "Capitã Envela Morsalto E aquela na parede é a Morsalto",
+   "voice": "vela_notte_s2",
+   "seed": 37,
+   "seconds": 4.47,
+   "whisper": "Capitão Vela morsalto, e aquela na parede é a morsalto.",
    "match": 0.9,
-   "pitch": 188
+   "pitch": 162
   },
   {
    "file": "vela_incontro_20_it.ogg",
    "lang": "it",
    "say": "Ti devo la vita. E i debiti, io, li pago subito.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.86,
-   "whisper": "Ti devo la vita e i debiti, io, li pago subito.",
+   "seconds": 3.83,
+   "whisper": "Ti devo la vita e i debiti io li pago subito.",
    "match": 1.0,
-   "pitch": 212
+   "pitch": 148
   },
   {
    "file": "vela_incontro_20_en.ogg",
    "lang": "en",
    "say": "I owe you my life. And I pay my debts at once.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.19,
+   "seconds": 3.64,
    "whisper": "I owe you my life, and I pay my debts at once.",
    "match": 1.0,
-   "pitch": 186
+   "pitch": 177
   },
   {
    "file": "vela_incontro_20_pt.ogg",
    "lang": "pt",
    "say": "Eu te devo a vida. E as minhas dívidas, eu pago na hora.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 4.36,
-   "whisper": "Eu te devo a vida. E as minhas dívidas, eu pago na hora.",
+   "seconds": 4.59,
+   "whisper": "Eu te devo a vida e as minhas dívidas eu pago na hora.",
    "match": 1.0,
-   "pitch": 219
+   "pitch": 152
   },
   {
    "file": "vela_incontro_21_it.ogg",
    "lang": "it",
    "say": "Questo posto ti mangia vivo. Ti porto fuori.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.8,
+   "seconds": 3.23,
    "whisper": "Questo posto ti mangia vivo, ti porto fuori.",
    "match": 1.0,
-   "pitch": 195
+   "pitch": 165
   },
   {
    "file": "vela_incontro_21_en.ogg",
    "lang": "en",
    "say": "This place will eat you alive. I'm getting you out.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.0,
-   "whisper": "This place will eat you alive, I'm getting you out.",
+   "seconds": 3.15,
+   "whisper": "This place will eat you alive. I'm getting you out.",
    "match": 1.0,
-   "pitch": 215
+   "pitch": 180
   },
   {
    "file": "vela_incontro_21_pt.ogg",
    "lang": "pt",
    "say": "Este lugar te devora vivo. Vou te tirar daqui.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 3.03,
+   "seconds": 3.56,
    "whisper": "Este lugar te devora vivo. Vou te tirar daqui.",
    "match": 1.0,
-   "pitch": 191
+   "pitch": 158
   },
   {
    "file": "vela_incontro_22_it.ogg",
    "lang": "it",
    "say": "Tieniti forte. E tappati le orecchie.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.53,
+   "seconds": 2.89,
    "whisper": "Tieniti forte e tappati le orecchie.",
    "match": 1.0,
-   "pitch": 198
+   "pitch": 191
   },
   {
    "file": "vela_incontro_22_en.ogg",
    "lang": "en",
    "say": "Hold on tight. And cover your ears.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.28,
+   "seconds": 2.94,
    "whisper": "Hold on tight and cover your ears.",
    "match": 1.0,
-   "pitch": 190
+   "pitch": 148
   },
   {
    "file": "vela_incontro_22_pt.ogg",
    "lang": "pt",
    "say": "Segure firme. E tampe os ouvidos.",
-   "voice": "vela_salmastra_s2",
-   "seed": 89,
-   "seconds": 2.77,
+   "voice": "vela_notte_s2",
+   "seed": 11,
+   "seconds": 3.29,
    "whisper": "Segure firme e tampe os ouvidos.",
    "match": 1.0,
-   "pitch": 192
+   "pitch": 154
   },
   {
    "file": "vela_incontro_23_it.ogg",
    "lang": "it",
    "say": "Siamo pari. Quella è la tua porta.",
-   "voice": "vela_salmastra_s2",
+   "voice": "vela_notte_s2",
    "seed": 11,
-   "seconds": 2.28,
+   "seconds": 3.28,
    "whisper": "Siamo pari. Quella è la tua porta.",
    "match": 1.0,
-   "pitch": 231
+   "pitch": 148
   },
   {
    "file": "vela_incontro_23_en.ogg",
    "lang": "en",
    "say": "We're even. That's your door.",
-   "voice": "vela_salmastra_s2",
-   "seed": 23,
-   "seconds": 1.57,
+   "voice": "vela_notte_s2",
+   "seed": 11,
+   "seconds": 2.31,
    "whisper": "We're even. That's your door.",
    "match": 1.0,
-   "pitch": 229
+   "pitch": 180
   },
   {
    "file": "vela_incontro_23_pt.ogg",
    "lang": "pt",
    "say": "Estamos quites. Aquela é a sua porta.",
-   "voice": "vela_salmastra_s2",
-   "seed": 51,
-   "seconds": 2.81,
+   "voice": "vela_notte_s2",
+   "seed": 23,
+   "seconds": 3.25,
    "whisper": "Estamos quites. Aquela é a sua porta.",
    "match": 1.0,
-   "pitch": 207
+   "pitch": 154
   }
  ]
 }

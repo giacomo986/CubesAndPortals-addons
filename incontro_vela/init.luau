@@ -47,7 +47,12 @@ local RANGE = 170                        -- nodes the whistle and the scream car
 local YARD = { 1.5, 12.5, -7.25 }        -- where her rope is tied: the mizzen's yard, on her right
 local DOWN_AT = 3.2                      -- nodes from the player she lands
 local TALK_FOR = 900                     -- ticks she waits for the player to come near, before she gives up
-local MURMUR = 32                        -- ticks vela_mormorio.ogg lasts: for a line with no recording
+local MURMUR = 33                        -- ticks vela_mormorio.ogg lasts: for a line with no recording
+-- Her screams, vela/voce/make_urlo.py's: long takes, each played once from its
+-- start, as a loop stopped in the silence at its end, to follow her and carry
+-- far; how many ticks that is. Cut short, one fades for CUT_SHORT ticks.
+local URLO: { [string]: number } = { vela_urlo = 272, vela_urlo_via = 222, vela_urlo_muro = 102 }
+local CUT_SHORT = 14
 local NEAR = 6                           -- nodes: near enough to talk
 -- In the backrooms: a wall this far ahead, her keel this far under the floor
 -- (the rooms are five nodes high), Vela on the rail at her bow.
@@ -77,6 +82,7 @@ type Arrival = {
     yaw0: number, yaw1: number, speed: number,
     ship: number?, rig: number?, vela: number?, face: F.Face?,
     sibilo: number, urlo: number, breach: number,
+    hush: number, loud: number,                      -- the tick her scream is over, and how loud it is
     shot: boolean,                                   -- the player's camera is on Vela
     -- After the arrival: what she is doing, since which tick; the ends of her swing.
     phase: "arrive" | "wait" | "down" | "talk" | "up" | "leave" | "grab" | "carry",
@@ -84,6 +90,7 @@ type Arrival = {
     talking: boolean,
     wall: Wall?,                                      -- in the backrooms: through a wall
     pfrom: { number }?, carried: boolean,             -- the player, as she carries them off
+    even: boolean,                                    -- her goodbye to them is said
 }
 local arrivals: { [number]: Arrival } = {}   -- by the player it is for
 local breaches = 0
@@ -181,8 +188,8 @@ local function begin_wall(player: number): boolean
                 x = c[1] - ux * (TIP + SPRIT), y = f - SINK, z = c[3] - uz * (TIP + SPRIT), yaw = yaw,
                 yaw0 = yaw, yaw1 = yaw, speed = T.WALL_SPEED,
                 sibilo = core.sound_loop("incontro_vela:vela_sibilo", c[1], c[2], c[3], RANGE, 0.02),
-                urlo = 0, breach = breaches, shot = false,
-                phase = "arrive", since = 0, out = 0, talking = false, carried = false,
+                urlo = 0, hush = 0, loud = 1, breach = breaches, shot = false,
+                phase = "arrive", since = 0, out = 0, talking = false, carried = false, even = false,
                 wall = {
                     dx = dx, dz = dz, cell = { bx, bz }, floor = f,
                     stop = { c[1] + ux * (into - TIP), c[3] + uz * (into - TIP) },
@@ -243,8 +250,8 @@ local function begin(player: number): boolean
         x = c[1] - ux * LENGTH, y = c[2] - MIDDLE, z = c[3] - uz * LENGTH, yaw = yaw0,
         yaw0 = yaw0, yaw1 = yaw1, speed = T.SPEED,
         sibilo = core.sound_loop("incontro_vela:vela_sibilo", c[1], c[2], c[3], RANGE, 0.02),
-        urlo = 0, breach = breaches, shot = false,
-        phase = "arrive", since = 0, out = 0, talking = false, carried = false,
+        urlo = 0, hush = 0, loud = 1, breach = breaches, shot = false,
+        phase = "arrive", since = 0, out = 0, talking = false, carried = false, even = false,
     }
     core.sound_loop_pitch(a.sibilo, 0.5)
     core.net.send(0, string.format("open\t%d\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f", a.breach, c[1], c[2], c[3], c[1] + ux, c[2], c[3] + uz))
@@ -288,6 +295,28 @@ local function on_ship(a: Arrival, right: number, up: number, ahead: number): (n
     return a.x + c * right + sn * ahead, a.y + up, a.z + sn * right - c * ahead
 end
 
+-- She screams, from x, y, z.
+local function scream(a: Arrival, take: string, x: number, y: number, z: number)
+    if a.urlo ~= 0 then core.sound_loop_stop(a.urlo) end
+    a.urlo = core.sound_loop("incontro_vela:" .. take, x, y, z, RANGE, 1)
+    a.hush, a.loud = a.at + URLO[take], 1
+end
+
+-- Every tick: the scream where she is, for as long as it lasts.
+local function screaming(a: Arrival)
+    if a.urlo == 0 then return end
+    if a.at >= a.hush then
+        core.sound_loop_stop(a.urlo)
+        a.urlo = 0
+        return
+    end
+    core.sound_loop_gain(a.urlo, a.loud * math.clamp((a.hush - a.at) / CUT_SHORT, 0, 1))
+    if a.vela then
+        local vx, vy, vz = core.mob_pos(a.vela)
+        if vx then core.sound_loop_move(a.urlo, vx, vy + 1.6, vz) end
+    end
+end
+
 -- Where her keel is this tick. Arriving: at her speed along her heading,
 -- slowing and turning to a stop. Then bobbing on the air while Vela is down;
 -- going: off ahead, faster and faster, into the breach she tears there.
@@ -304,7 +333,7 @@ local function sail_wall(a: Arrival, w: Wall, dt: number)
             core.net.send(0, string.format("dust\t%.2f\t%.2f\t%.2f", a.c[1] + ux * 3, w.floor, a.c[3] + uz * 3))
             core.play_sound("vela:peg", a.c[1] + ux * 3, w.floor, a.c[3] + uz * 3)
             if a.sibilo ~= 0 then core.sound_loop_stop(a.sibilo); a.sibilo = 0 end
-            if a.urlo ~= 0 then core.sound_loop_stop(a.urlo); a.urlo = 0 end
+            a.hush = math.min(a.hush, a.at + CUT_SHORT)
             if a.face then
                 a.face.mouth = ""
                 F.feel(a.face, "happy", 0)
@@ -454,17 +483,12 @@ end
 local function carry(a: Arrival, t: number)
     if t >= T.CARRY_SCREAM and a.urlo == 0 and a.carried and a.vela then
         local vx, vy, vz = core.mob_pos(a.vela)
-        a.urlo = core.sound_loop("incontro_vela:vela_urlo", vx or a.x, (vy or a.y) + 1.6, vz or a.z, RANGE, 0.05)
-        core.sound_loop_pitch(a.urlo, 1.1)
+        scream(a, "vela_urlo_muro", vx or a.x, (vy or a.y) + 1.6, vz or a.z)
         core.mob_wear(a.vela, 2, core.model_id("vela:mouth_open"))
         if a.face then
             F.feel(a.face, "angry", 0)
             a.face.mouth = "open"
         end
-    end
-    if a.urlo ~= 0 then
-        core.sound_loop_gain(a.urlo, math.clamp(ease((t - T.CARRY_SCREAM) / 1.0) * (1 - ease((t - T.CARRY_AWAY) / 1.5)), 0.01, 1))
-        core.sound_loop_pitch(a.urlo, 1.1 + 0.1 * ease((t - T.CARRY_SCREAM) / (T.CARRY_FLASH - T.CARRY_SCREAM)))
     end
     if a.carried then
         if t >= T.CARRY_FLASH and t - 1 / 20 < T.CARRY_FLASH then
@@ -480,19 +504,27 @@ local function carry(a: Arrival, t: number)
             core.player_place(a.player, HOME[1], HOME[2], HOME[3], 0, -0.1, -1)
             -- And Vela with them no more: back aboard, as far as anybody saw.
             if a.vela then core.mob_remove(a.vela); a.vela = nil; a.face = nil end
-            local v, even = V[langs[a.player] or "it"], "Siamo pari. Quella è la tua porta."
-            core.notice(a.player, "Vela: " .. (v.words[even] or even))
-            if v.lines[even] then core.play_sound(v.lines[even].sound, HOME[1], HOME[2] + 1.6, HOME[3]) end
+            -- What is left of the scream rings on round them, under what she says.
+            if a.urlo ~= 0 then
+                core.sound_loop_move(a.urlo, HOME[1], HOME[2] + 1.6, HOME[3])
+                a.loud = 0.35
+            end
         else
             hold(a)
         end
     end
-    if t >= T.CARRY_AWAY + 2 and a.urlo ~= 0 then core.sound_loop_stop(a.urlo); a.urlo = 0 end
+    -- Her goodbye, once their own screen has them there: said at once, it was
+    -- heard from where they had been, too far off.
+    if not a.carried and not a.even and t >= T.CARRY_EVEN then
+        a.even = true
+        local v, even = V[langs[a.player] or "it"], "Siamo pari. Quella è la tua porta."
+        core.notice(a.player, "Vela: " .. (v.words[even] or even))
+        if v.lines[even] then core.play_sound(v.lines[even].sound, HOME[1], HOME[2] + 1.6, HOME[3]) end
+    end
     local w = a.wall
     if w and a.ship then
         local back = (w.stop[1] - a.x) * a.u[1] + (w.stop[2] - a.z) * a.u[2]
         if back >= w.gone or t >= T.CARRY_GONE then
-            if a.urlo ~= 0 then core.sound_loop_stop(a.urlo); a.urlo = 0 end
             if a.vela then core.mob_ride(a.vela, 0); core.mob_remove(a.vela); a.vela = nil; a.face = nil end
             if a.rig then core.ecs.kill(a.rig); a.rig = nil end
             core.ecs.kill(a.ship)
@@ -537,20 +569,11 @@ end
 local function leave(a: Arrival, t: number)
     if t >= T.OUT_SCREAM and a.urlo == 0 and t < T.OUT_GONE and a.vela then
         local vx, vy, vz = core.mob_pos(a.vela)
-        a.urlo = core.sound_loop("incontro_vela:vela_urlo", vx or a.x, (vy or a.y) + 1.6, vz or a.z, RANGE, 0.05)
-        core.sound_loop_pitch(a.urlo, 1.1)
+        scream(a, "vela_urlo_via", vx or a.x, (vy or a.y) + 1.6, vz or a.z)
         core.mob_wear(a.vela, 2, core.model_id("vela:mouth_open"))
         if a.face then
             F.feel(a.face, "angry", 0)
             a.face.mouth = "open"
-        end
-    end
-    if a.urlo ~= 0 then
-        core.sound_loop_gain(a.urlo, math.clamp(ease((t - T.OUT_SCREAM) / 1.5) * (1 - ease((t - T.OUT_GONE + 1.2) / 1.2)), 0.01, 1))
-        core.sound_loop_pitch(a.urlo, 1.1 + 0.08 * ease((t - T.OUT_SCREAM) / (T.OUT_FLASH - T.OUT_SCREAM)))
-        if a.vela then
-            local vx, vy, vz = core.mob_pos(a.vela)
-            if vx then core.sound_loop_move(a.urlo, vx, vy + 1.6, vz) end
         end
     end
     if t >= T.OUT_OPEN and a.out == 0 then
@@ -566,7 +589,6 @@ local function leave(a: Arrival, t: number)
         core.play_sound("incontro_vela:vela_squarcio", a.c[1], a.c[2], a.c[3])
     end
     if t >= T.OUT_GONE and a.ship then
-        if a.urlo ~= 0 then core.sound_loop_stop(a.urlo); a.urlo = 0 end
         if a.vela then core.mob_ride(a.vela, 0); core.mob_remove(a.vela); a.vela = nil; a.face = nil end
         if a.rig then core.ecs.kill(a.rig); a.rig = nil end
         core.ecs.kill(a.ship)
@@ -588,25 +610,11 @@ local function sound(a: Arrival, s: number)
             core.sound_loop_gain(a.sibilo, math.clamp(gain, 0, 1))
         end
     end
-    -- Her scream, out of it, climbing until the world gives way, and dying off.
-    if a.urlo == 0 and s >= T.TURN_FROM and s < T.HUSH then
-        a.urlo = core.sound_loop("incontro_vela:vela_urlo", a.c[1], a.c[2], a.c[3], RANGE, 0.01)
-    end
-    if a.urlo ~= 0 then
-        local up = ease((s - T.TURN_FROM) / (T.TEAR - T.TURN_FROM))
-        local down = 1 - ease((s - T.HUSH + 1.3) / 1.3)   -- full until the stern is through
-        core.sound_loop_pitch(a.urlo, 1 + 0.18 * up + 0.04 * (1 - down))
-        if s >= T.HUSH then
-            core.sound_loop_stop(a.urlo)
-            a.urlo = 0
-            if a.face then a.face.mouth = "" end   -- her mouth shut again: faces.luau puts the look's back on
-        else
-            core.sound_loop_gain(a.urlo, math.clamp(math.min(ease((s - T.TURN_FROM) / (T.TURN_TO - T.TURN_FROM)), down), 0.01, 1))
-            if a.vela then
-                local vx, vy, vz = core.mob_pos(a.vela)
-                if vx then core.sound_loop_move(a.urlo, vx, vy + 1.6, vz) end
-            end
-        end
+    -- Her scream, out of it: it climbs until the world gives way, dies off as
+    -- the stern comes through, and rings on.
+    if s >= T.TURN_FROM and a.hush == 0 then scream(a, "vela_urlo", a.c[1], a.c[2], a.c[3]) end
+    if s >= T.HUSH and s - 1 / 20 < T.HUSH and a.face then
+        a.face.mouth = ""   -- her mouth shut again: faces.luau puts the look's back on
     end
 end
 
@@ -678,6 +686,7 @@ core.event.on("core:tick", function(ev)
             continue
         end
         if a.phase == "arrive" or (a.phase == "wait" and not a.wall) then sound(a, s) end
+        screaming(a)
         if s >= T.TEAR and a.ship == nil then come_through(a) end
         if a.ship then sail(a, s, dt) end
         -- Close on her as the stern comes through: where she is, how fast the ship goes and which way.

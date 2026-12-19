@@ -1,8 +1,21 @@
-{"vela": {
- "text": "La nave è ferma da tre giorni. Il vento gira verso nord, e prima di sera saremo di nuovo in volo. Controlla le cime, poi vieni a poppa: ti faccio vedere la rotta.",
- "seeds": [1, 2, 3, 4],
- "voices": {
-  "capitana": "A woman of about forty, captain of a pirate ship. Low, full, slightly husky alto voice, weathered by wind and salt. Confident and decisive, a little rough around the edges, but with real warmth underneath. Steady pace, dry humour. Native Italian speaker, natural and realistic, not theatrical.",
-  "salmastra": "A grown woman in her late thirties, a tough sailor used to giving orders over the wind. Medium-low, raspy, smoky female voice with a firm chest tone. Direct, bold, clipped delivery that softens into kindness. Native Italian, natural, not a cartoon.",
-  "bronzo": "A mature woman, forty-five, a seasoned ship's captain. Deep contralto, warm and resonant like bronze, slight gravel at the ends of the phrases. Calm authority, unhurried, protective, a half smile in her voice. Native Italian speaker, realistic."
- }}}
+{
+ "vela": {
+  "text": "La nave è ferma da tre giorni. Il vento gira verso nord, e prima di sera saremo di nuovo in volo. Controlla le cime, poi vieni a poppa: ti faccio vedere la rotta.",
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "voices": {
+   "capitana": "A woman of about forty, captain of a pirate ship. Low, full, slightly husky alto voice, weathered by wind and salt. Confident and decisive, a little rough around the edges, but with real warmth underneath. Steady pace, dry humour. Native Italian speaker, natural and realistic, not theatrical.",
+   "salmastra": "A grown woman in her late thirties, a tough sailor used to giving orders over the wind. Medium-low, raspy, smoky female voice with a firm chest tone. Direct, bold, clipped delivery that softens into kindness. Native Italian, natural, not a cartoon.",
+   "bronzo": "A mature woman, forty-five, a seasoned ship's captain. Deep contralto, warm and resonant like bronze, slight gravel at the ends of the phrases. Calm authority, unhurried, protective, a half smile in her voice. Native Italian speaker, realistic.",
+   "velluto": "A grown woman of about forty with a very deep, velvety contralto voice. Warm, soft, sensual and soothing, close to the microphone, slow and unhurried, almost whispering at times, with gentle breath at the ends of the phrases. Under the sweetness, the quiet authority of a ship's captain who never needs to raise her voice. Native Italian speaker, natural and realistic.",
+   "miele": "A mature woman with a low, dark, honeyed voice, smooth and tender. She speaks softly and slowly, intimate and persuasive, with a half smile, letting the words linger. Deep chest resonance, soft attacks, no harshness at all. Calm, sure of herself, a captain people follow gladly. Native Italian, realistic, not theatrical.",
+   "notte": "A woman in her forties speaking at night in a low murmur: deep alto, smoky but gentle, warm and enveloping, slightly breathy, slow rhythm with soft pauses. Seductive, kind, protective, with calm command. Native Italian speaker, natural."
+  }
+ }
+}

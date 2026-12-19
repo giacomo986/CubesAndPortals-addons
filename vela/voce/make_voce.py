@@ -13,10 +13,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 MOD = os.path.join(ROOT, "incontro_vela")
 URL = "http://127.0.0.1:8791/v1/audio/speech"
-VOICE = "vela_salmastra_s2"
+VOICE = "vela_notte_s2"
 REF_TEXT = json.load(open(os.path.join(HERE, "campioni.json"), encoding="utf-8"))["vela"]["text"]
 LANGS = ("it", "en", "pt")
-SEEDS = (11, 23, 37, 51, 71, 89)
+SEEDS = (11, 23, 37, 51, 71, 89, 107, 131, 151, 173, 197, 211)
 TAKES = os.path.join(HERE, "presa.json")
 
 
@@ -55,19 +55,19 @@ def record(texts):
             best = None
             for seed in SEEDS:
                 a, sr = sf.read(io.BytesIO(speak(text, lang, seed)), dtype="float32")
-                loud = np.nonzero(np.abs(a) > 0.01)[0]
+                loud = np.nonzero(np.abs(a) > 0.004)[0]
                 if len(loud) == 0:
                     continue
-                a = a[max(loud[0] - 600, 0): loud[-1] + 1800]
+                a = a[max(loud[0] - 600, 0): loud[-1] + 2400]
                 a16 = np.interp(np.arange(0, len(a), sr / 16000), np.arange(len(a)), a).astype(np.float32)
                 heard = " ".join(s.text.strip() for s in asr.transcribe(a16, language=lang, beam_size=3)[0])
                 match = difflib.SequenceMatcher(None, words(text), words(heard)).ratio()
                 f0 = pitch(a, sr)
                 off = abs(12 * math.log2(f0 / hers)) if f0 else 12   # semitones from the sample
-                score = match - max(0, off - 4) * 0.05
+                score = match - max(0, off - 2.5) * 0.05
                 if best is None or score > best[0]:
                     best = (score, a, sr, seed, heard, match, f0)
-                if score >= 0.95:
+                if score >= 0.97:
                     break
             _, a, sr, seed, heard, match, f0 = best
             with tempfile.TemporaryDirectory() as tmp:

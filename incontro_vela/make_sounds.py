@@ -5,18 +5,16 @@
 #
 # vela_sibilo: a thin high whistle, a loop of two seconds; the scene raises its
 #   pitch and loudness (core.sound_loop_pitch, _gain) until it is a shriek.
-# vela_urlo: Vela's scream on the same note, a loop too: an open "aaah" high in
-#   her voice, trembling, with breath and a rasp in it. The whistle turns into it.
+# Vela's scream, which the whistle turns into, is her own voice: vela/voce/make_urlo.py.
 # vela_squarcio: the world torn open at the top of the scream, once: a crack, a
 #   deep blow and the air rushing through.
-# Each loop is periodic by construction (every frequency a whole number of
+# The loop is periodic by construction (every frequency a whole number of
 # cycles in it); what noise there is is folded over its own end.
 import math
 import os
 import random
 import struct
 import subprocess
-import sys
 import tempfile
 import wave
 
@@ -66,29 +64,6 @@ def sibilo(rng):
     return out
 
 
-def formants(f):
-    """How loud a harmonic at f Hz comes out of an open mouth: "a", high up."""
-    peaks = ((1000, 260, 1.0), (1550, 320, 0.7), (2900, 420, 0.55), (4100, 600, 0.3))
-    return sum(g * math.exp(-((f - c) / bw) ** 2) for c, bw, g in peaks) + 0.04
-
-
-def urlo(rng):
-    n = int(LOOP * RATE)
-    breath = looped_noise(n, 2200, 7000, rng)
-    harm = [(k, formants(k * NOTE) / k ** 0.3) for k in range(1, 12) if k * NOTE < 16000]
-    total = sum(a for _, a in harm)
-    out = []
-    for i in range(n):
-        t = i / RATE
-        # Vibrato of a voice pushed to the top: wide and quick, and a slower drift.
-        base = TAU * NOTE * t + (NOTE * 0.022 / 6) * math.sin(TAU * 6 * t) + (NOTE * 0.008 / 0.5) * math.sin(TAU * 0.5 * t)
-        v = sum(a * math.sin(k * base) for k, a in harm) / total
-        rasp = 1 + 0.18 * math.sin(TAU * 70 * t) * (0.6 + 0.4 * math.sin(TAU * 1 * t))   # the throat torn
-        shake = 0.9 + 0.1 * math.sin(TAU * 6 * t + 0.7)
-        out.append(0.8 * v * rasp * shake + 0.12 * breath[i])
-    return out
-
-
 def squarcio(rng):
     secs = 3.4
     n = int(secs * RATE)
@@ -134,6 +109,4 @@ def write(samples, name, peak_at=0.89):
 
 if __name__ == "__main__":
     write(sibilo(random.Random(1)), "vela_sibilo", 0.7)
-    if "--urlo" in sys.argv:   # the scream heard is her own voice, vela/voce/make_urlo.py; this one takes its place
-        write(urlo(random.Random(2)), "vela_urlo")
     write(squarcio(random.Random(3)), "vela_squarcio")

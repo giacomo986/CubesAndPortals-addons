@@ -87,7 +87,7 @@ core.event.on("core:tick", function()
                 vela.arrived = true
                 core.notice(player, LINE)
                 if sx then core.play_sound("vela:vela_talk", sx, sy + 1.6, sz) end
-                F.talk(vela.face, 32)   -- as long as vela_talk.ogg
+                F.talk(vela.face, 41)   -- as long as vela_talk.ogg
                 F.feel(vela.face, "happy", 100)
             end
         end

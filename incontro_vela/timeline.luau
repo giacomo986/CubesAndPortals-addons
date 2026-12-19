@@ -38,6 +38,7 @@ T.WALL_JUMP = 0.9      -- seconds of her jump down, and of the pair's back up
 T.CARRY_SCREAM = 0.5   -- she screams, the player in her arm
 T.CARRY_FLASH = 2.6    -- the world gives way round them: white
 T.CARRY_AWAY = 2.9     -- and they are somewhere else (the player); the ship backs off
+T.CARRY_EVEN = 4.0     -- her goodbye, as the scream rings off
 T.CARRY_GONE = 7.5     -- the ship all back through: the breach shuts, the wall mends
 
 T.SPEED = 7            -- m/s through the breach
