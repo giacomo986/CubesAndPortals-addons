@@ -152,8 +152,14 @@ core.render.pass("incontro_vela:fx", 40, function()
         local open = math.clamp((t - 0.12) / 0.2, 0, 1) * (1 - math.clamp((t - 0.8) / 0.15, 0, 1))
         local glimpse = math.clamp(t / 0.14, 0, 1) * 0.35
         local burst = math.exp(-((b.age - tear) / 0.35) ^ 2)
-        core.render.fx("glow", b.x, b.y, b.z, b.size * 2.2, R, G, B, math.floor(255 * math.min(glimpse + 0.5 * open, 1)), 0)
-        core.render.fx("breach", b.x, b.y, b.z, b.size, R, G, B, 255, t, b.ex, b.ey, b.ez)
+        -- On a wall, held open round the bow stuck in it: the vortex is drawn over
+        -- what is in front of it too, so it fades once the bow is through, and
+        -- shows again as it shuts, the ship gone.
+        local seen = if b.hold then 1 - math.clamp((b.age - tear - 0.8) / 0.7, 0, 1) else 1
+        if seen > 0.01 then
+            core.render.fx("glow", b.x, b.y, b.z, b.size * 2.2, R, G, B, math.floor(255 * seen * math.min(glimpse + 0.5 * open, 1)), 0)
+            core.render.fx("breach", b.x, b.y, b.z, b.size, R, G, B, math.floor(255 * seen), t, b.ex, b.ey, b.ez)
+        end
         if burst > 0.01 then
             core.render.fx("glow", b.x, b.y, b.z, b.size * 1.5, 230, 255, 250, math.floor(190 * burst), 0)
         end
