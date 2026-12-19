@@ -1,0 +1,40 @@
+--!strict
+-- When each thing happens in Vela's arrival, in seconds from the first sound:
+-- the server's half (init.luau) and the player's (fx.luau) count from the same
+-- start, each on its own clock.
+local T = {}
+
+T.SWELL = 8.0          -- the whistle grows from nothing to its top
+T.TURN_FROM = 6.5      -- and turns into her scream
+T.TURN_TO = 9.5
+T.TEAR = 11.5          -- the world gives way: the flash, and the bow through it
+T.HUSH = 16.8          -- her scream is over: the whole ship is through
+T.CRUISE = 3.6         -- seconds the ship keeps her speed out of it, all of her through
+T.BRAKE = 5.0          -- seconds she slows to a stop, turning side on
+T.SHUT_FROM = 16.5     -- the breach closes behind her
+T.SHUT_TO = 18.5
+T.HOLD = 14.0          -- seconds she stays there, Vela at the stern pointing the way
+T.LEAVE = 12.0         -- seconds she takes to sail off, before she is taken away
+
+T.SHOT_FROM = 15.6     -- the camera on Vela, close, as the stern comes out of the breach
+T.SHOT_TO = 19.8       -- and back to the eye
+
+T.SPEED = 7            -- m/s through the breach
+T.SIZE = 15            -- nodes: the radius of the breach's hole
+T.COLOUR = { 90, 230, 210 }   -- Vela's: the sea
+
+-- How far through its life the engine's "breach" light is (0..1, its own
+-- marks: rim lit by .12, open from .12 to .32, a flash at .483, shut by .95):
+-- only its rim and its cracks while the whistle grows, a glimpse; torn open
+-- by the scream; open while the ship comes through; then shut.
+function T.breach(s: number): number
+    local function lerp(a: number, b: number, k: number): number
+        return a + (b - a) * math.clamp(k, 0, 1)
+    end
+    if s < T.SWELL then return lerp(0, 0.14, s / T.SWELL) end
+    if s < T.TEAR then return lerp(0.14, 0.483, (s - T.SWELL) / (T.TEAR - T.SWELL)) end
+    if s < T.SHUT_FROM then return lerp(0.483, 0.8, (s - T.TEAR) / (T.SHUT_FROM - T.TEAR)) end
+    return lerp(0.8, 1, (s - T.SHUT_FROM) / (T.SHUT_TO - T.SHUT_FROM))
+end
+
+return T

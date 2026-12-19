@@ -273,11 +273,22 @@ def helm(t):   # both hands on the wheel, easing it one way and back, her eyes o
     return keys
 
 
+def point(t):   # at the stern as her ship comes through: the brass arm out ahead, showing the way
+    wind = math.sin(t * 2 * math.pi)
+    keys = {"chest": {"r": (0.1, -0.12, 0.02 * wind)}, "head": {"r": (-0.1, -0.1, 0)},
+            "upper_arm_R": {"r": (1.9 + 0.03 * wind, 0, -0.45)}, "forearm_R": {"r": (0.12, 0, 0)},
+            "upper_arm_L": {"r": (-0.15, 0, 0.7)}, "forearm_L": {"r": (1.2, 0, 0)},
+            "thigh_L": {"r": (0.45, 0, 0.1)}, "shin_L": {"r": (-0.25, 0, 0)},
+            "thigh_R": {"r": (-0.2, 0, -0.1)}, "shin_R": {"r": (0.05, 0, 0)}}
+    return keys
+
+
 def clips(rig):
     p.game.clip(rig, "helm", 4.0, [(n / 16, helm(n / 16)) for n in range(17)])
+    p.game.clip(rig, "point", 2.5, [(n / 16, point(n / 16)) for n in range(17)])
 
 
-p.MOMENTS = (("helm", 0.0), ("helm", 0.25), ("helm", 0.75), ("walk", 0.25))
+p.MOMENTS = (("point", 0.0), ("helm", 0.0), ("helm", 0.25), ("walk", 0.25))
 TOP = max(c[2] for c in cubes) + 1
 take(HERE, "vela", cubes, COLOURS, 1.75 / 92)
 make(HERE, "vela", 1.75 * TOP / 92, COLOURS,   # 1.75 m without the hat

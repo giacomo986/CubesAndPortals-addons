@@ -41,6 +41,7 @@ ti raggiunge, dice una battuta e continua a guardarti; chiamato di nuovo, ricomi
 | [`pepe`](pepe) | Pepe "Miccia" | `/pepe` |
 | [`bruno`](bruno) | Bruno, il grande amico di Pepe, con un congegno al polso | `/bruno` |
 | [`incontro`](incontro) | Il primo incontro con Pepe e Bruno, il primo dialogo della storia (in italiano): venti secondi dopo che un giocatore entra nella sandbox la prima volta scoppia una bomba lì vicino e i due arrivano, parlano e se ne vanno da un portale, una volta per giocatore. Vuole `pepe` e `bruno` | `/incontro` lo rivede |
+| [`incontro_vela`](incontro_vela) | Il primo arrivo della capitana Vela: un sibilo lontano cresce fino al suo urlo, che assottiglia il tessuto tra i mondi; nel cielo si squarcia un varco, ne esce la Morsalto e la camera si avvicina a Vela a poppa che indica la via. Richiede `vela` e `morsalto` | `/incontro_vela` |
 | [`morte`](morte) | La Morte, che stringe i patti, con una clessidra appesa alla mano | `/morte` |
 | [`morsalto`](morsalto) | La nave volante di Vela: si cammina sul ponte mentre vola, e si prende il timone con un clic destro | `/morsalto`, poi `sali`, `timone`, `scendi`, `equipaggio` (a bordo i personaggi vicini a te), `sbarca` (li fa scendere), `via` |
 | [`zattera`](zattera) | Una zattera di blocchi veri che vola | `/zattera`, poi `sali`, `ferma` (si ferma o riparte), `equipaggio`, `sbarca`, `via` |
