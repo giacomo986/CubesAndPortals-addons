@@ -52,8 +52,16 @@ core.event.on("core:net_message", function(ev)
             x = tonumber(w[3]) or 0, y = tonumber(w[4]) or 0, z = tonumber(w[5]) or 0,
             ex = tonumber(w[6]) or 0, ey = tonumber(w[7]) or 0, ez = tonumber(w[8]) or 0, age = 0, out = w[9] == "out",
         }
+        -- The ship is cut where it passes: not yet out of the other world, or
+        -- already in it. Coming out, that is behind the breach; going, beyond it.
+        local b = breaches[w[2]]
+        local k = if b.out then 1 else -1
+        local C = T.COLOUR
+        core.render.slice(tonumber(w[2]) or 0, b.x, b.y, b.z, k * (b.ex - b.x), k * (b.ey - b.y), k * (b.ez - b.z),
+            T.SIZE, C[1], C[2], C[3], if b.out then 200 else 0)   -- what went in stays gone
     elseif w[1] == "stop" then
         breaches[w[2] or ""] = nil
+        core.render.slice(tonumber(w[2]) or 0)
     end
 end)
 
@@ -81,7 +89,10 @@ core.event.on("core:tick", function(ev)
     end
     for id, b in breaches do
         b.age += ev.dt
-        if b.age > (if b.out then T.OUT_SHUT - T.OUT_OPEN else T.SHUT_TO) + 0.5 then breaches[id] = nil end
+        if b.age > (if b.out then T.OUT_SHUT - T.OUT_OPEN else T.SHUT_TO) + 0.5 then
+            breaches[id] = nil
+            core.render.slice(tonumber(id) or 0)
+        end
     end
 end)
 
