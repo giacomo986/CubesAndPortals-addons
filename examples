@@ -1,0 +1,14 @@
+# The folders the game's launcher leaves out when it fetches the add-ons by
+# itself: made to be copied, or to try something. One a line. The button on its
+# Mods page fetches them too. A new example goes here as well.
+decor
+flatland
+fountain
+island
+kartflag
+mannequin
+mossling
+pastel
+tape
+treasure
+zattera

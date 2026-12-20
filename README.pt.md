@@ -7,10 +7,12 @@
 Add-ons para [Cubes and Portals](https://github.com/giacomo986/CubesAndPortals): skins, espécies e outros mods feitos fora do jogo.
 Ficam aqui, num repositório próprio, separado do jogo.
 
-O que está aqui **não faz parte do jogo**: nenhum mundo carrega isto se um jogador não instalar.
+O que está aqui **não faz parte do jogo**: vem com o launcher, não com o jogo, e um jogador pode desligar o que quiser.
 Cada pasta é um mod feito do jeito que alguém de fora do projeto mandaria um, guardado aqui
 para testar o caminho das contribuições -- instalado na pasta de mods do jogador,
 carregado ao lado dos mods do jogo, e jogado -- antes que algo passe para os `mods/` do jogo. Um add-on novo é uma pasta aqui, com uma linha na tabela abaixo.
+
+O launcher do jogo (depois da 0.24.0-alpha.1) os baixa sozinho e os carrega em todos os mundos, menos as pastas escritas em [`examples`](examples): um exemplo, ou um teste, é escrito ali também.
 
 | Add-on | O que é |
 |---|---|
