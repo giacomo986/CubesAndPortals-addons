@@ -38,6 +38,10 @@ local sight, sight_to, sight_rate = 0, 0, 0
 type Bang = { x: number, y: number, z: number, x2: number, y2: number, z2: number, age: number }
 local bangs: { Bang } = {}
 local FLY, BANG_FOR = 0.22, 1.1   -- seconds the ball takes, and the whole of it
+-- A creature her scream holds still ("frost x y z", each second it lasts):
+-- a cold glow round it and sparks, for a little over the second.
+local frosts: { { x: number, y: number, z: number, age: number } } = {}
+local FROST_FOR = 1.2
 
 local SIDE, AHEAD, UP, AIM = 3.4, 2.0, 0.9, 1.25   -- metres from her feet; AIM: the height looked at
 
@@ -56,6 +60,9 @@ core.event.on("core:net_message", function(ev)
         sight_to = math.clamp(tonumber(w[2]) or 0, 0, 1)
         local secs = tonumber(w[3] or "") or 0
         sight_rate = if secs > 0 then math.abs(sight_to - sight) / secs else math.huge
+        return
+    elseif w[1] == "frost" and #w >= 4 then
+        table.insert(frosts, { x = tonumber(w[2]) or 0, y = tonumber(w[3]) or 0, z = tonumber(w[4]) or 0, age = 0 })
         return
     elseif w[1] == "cannon" and #w >= 7 then
         local n = {}
@@ -119,6 +126,10 @@ core.event.on("core:tick", function(ev)
         local pitch = math.clamp(math.deg(math.asin(-ly / far)), 10, 89)
         core.fixed_view(s.x, s.y + AIM, s.z, far, yaw, pitch, 45, 0)
     end
+    for i = #frosts, 1, -1 do
+        frosts[i].age += ev.dt
+        if frosts[i].age >= FROST_FOR then table.remove(frosts, i) end
+    end
     for i = #bangs, 1, -1 do
         local b = bangs[i]
         local was = b.age
@@ -168,6 +179,12 @@ core.render.pass("incontro_vela:fx", 40, function()
     for _, p in puffs do
         local k = p.age / p.life
         core.render.fx("smoke", p.x, p.y, p.z, p.size * (1 + k * 1.5), 150, 140, 120, 200, k)
+    end
+    for _, f in frosts do
+        local k = f.age / FROST_FOR
+        local fade = math.min(k / 0.15, 1) * math.min((1 - k) / 0.15, 1)
+        core.render.fx("glow", f.x, f.y + 1, f.z, 1.6, R, G, B, math.floor(150 * fade), 0)
+        core.render.fx("sparks", f.x, f.y + 1, f.z, 1.2, 200, 245, 255, math.floor(255 * fade), k)
     end
     for _, b in bangs do
         local k = b.age

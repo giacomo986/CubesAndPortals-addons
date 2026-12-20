@@ -60,6 +60,10 @@ local NEAR = 6                           -- nodes: near enough to talk
 -- each, one shot every this many ticks.
 local GUN_RANGE = 40
 local GUN_EVERY = 24
+-- Her scream holds still what fights within this many nodes of the player,
+-- from when it starts until the player is away: core.mob_pose, renewed.
+local FREEZE_RANGE = 48
+local FREEZE_FOR = 1.5
 -- In the backrooms' great hall: the breach this far in from its far wall, as
 -- big as fits under its ceiling; her keel this high over its floor (her masts
 -- clear its ceiling by five), turning this much side on to the player; the
@@ -313,6 +317,22 @@ local function guns(a: Arrival)
         core.mob_hurt(id, 1000, gx, gz)
         a.gun = a.at + GUN_EVERY
         return
+    end
+end
+
+-- What her scream holds still, every second: the creatures that fight near the
+-- player stand where they are, neither strike nor shoot, a frost on them (fx.luau).
+local function freeze(a: Arrival)
+    if a.away ~= 0 or a.at % 20 ~= 0 then return end
+    local px, py, pz = core.player_pos(a.player)
+    if px == nil or py == nil or pz == nil then return end
+    for _, id in core.mob_ids(px, py, pz, FREEZE_RANGE) do
+        if id == a.vela then continue end
+        local mx, my, mz = core.mob_pos(id)
+        if mx and my and mz then
+            core.mob_pose(id, "idle", FREEZE_FOR)
+            core.net.send(0, string.format("frost\t%.2f\t%.2f\t%.2f", mx, my, mz))
+        end
     end
 end
 
@@ -592,6 +612,14 @@ end)
 -- For the story's other mods, to play it when its moment comes (and for a test).
 core.event.define("incontro_vela:play", { fields = { player = "number" }, cancellable = false })
 core.event.on("incontro_vela:play", function(ev) play(ev.player) end)
+-- Dead in the middle of it: it ends, and comes again the next time they are
+-- in the hall (they had not met her yet).
+core.event.on("core:died", function(ev)
+    local a = arrivals[ev.player]
+    if a == nil then return end
+    finish(a)
+    if a.hall then core.storage_set("visto:" .. core.player_name(ev.player), "") end
+end)
 -- The player's answers, and their clicks on through her lines (screen.luau).
 core.event.on("core:net_message", function(ev) Talk.heard(ev.player, ev.text) end)
 
@@ -628,6 +656,7 @@ core.event.on("core:tick", function(ev)
             core.net.send(a.player, "eye")
         end
         local since = (a.at - a.since) / 20
+        if s >= T.TURN_FROM then freeze(a) end
         if a.phase ~= "arrive" and a.phase ~= "leave" then guns(a) end
         if a.phase == "arrive" and s >= T.TEAR + T.CRUISE + T.BRAKE then
             a.phase, a.since = "wait", a.at
