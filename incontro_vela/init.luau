@@ -11,11 +11,12 @@
 -- second breach. /incontro_vela plays it, ahead of where one looks.
 --
 -- In the backrooms (as Giacomo chose on 2026-12-19) it is the player's first
--- time there, lost on Level 0 for a while: the breach tears on the wall ahead
--- of them and the Morsalto's bow smashes through it and sticks; Vela jumps
--- down, talks, and repays her debt at once: she takes hold of the player,
--- screams, and the world gives way round them; they are at the way out, by the
--- portal home, and the ship backs off through the wall, which mends.
+-- time there, lost on Level 0: the first time they walk into its great hall
+-- (hall.luau, 2026-12-20), the breach tears at its far end and the Morsalto
+-- sails out into it, the whole of her under its ceiling; Vela swings down,
+-- talks, and repays her debt at once: she takes hold of the player, screams,
+-- and the world gives way round them; they are at the way out, by the portal
+-- home, and the ship sails off into a breach of her own, Vela back aboard.
 --
 -- The timing is timeline.luau's; the breach in the sky, the rope and the close
 -- shot are the player's machine's (fx.luau); the sounds are make_sounds.py's.
@@ -54,26 +55,20 @@ local MURMUR = 33                        -- ticks vela_mormorio.ogg lasts: for a
 local URLO: { [string]: number } = { vela_urlo = 272, vela_urlo_via = 222, vela_urlo_muro = 102 }
 local CUT_SHORT = 14
 local NEAR = 6                           -- nodes: near enough to talk
--- In the backrooms: a wall this far ahead, her keel this far under the floor
--- (the rooms are five nodes high), Vela on the rail at her bow.
-local WALL_NEAR, WALL_FAR = 7, 14
-local SINK = 3.25
-local BOW = { 0, 6.0, 11.6 }
-local TIP, SPRIT = 12.5, 7               -- from her keel's middle to the bow, and the bowsprit beyond
-local CUT = 9                            -- how far round the breach's line the ship is cut
-local LOST_FOR = 45                      -- seconds lost on Level 0 before she comes, the first time
+-- In the backrooms' great hall: the breach this far in from its far wall, as
+-- big as fits under its ceiling; her keel this high over its floor (her masts
+-- clear its ceiling by five), turning this much side on to the player; the
+-- seconds one is in it before she comes.
+local Hall = require("@self/hall")
+local HALL_IN = 7
+local HALL_SIZE = 12
+local HALL_KEEL = 2.5
+local HALL_TURN = 0.35
+local HALL_FOR = 3
+local HALL_SIGHT = 0.5                   -- how much the breach's light lets the player see there (fx.luau)
 -- Where she leaves them: the way in, four steps in front of the portal home in
 -- the room at the origin of Level 0 (games/backrooms: P0 at 4.5 22 2.6), looking at it.
 local HOME = { 4.5, 21, 6.6 }
-
-type Wall = {
-    dx: number, dz: number,              -- from the player to the wall, along x or along z
-    cell: { number },                    -- the wall's cell on their line: x, z
-    floor: number,                       -- the room's first cell of air
-    stop: { number },                    -- her keel where she sticks: x, z
-    gone: number,                        -- metres she goes back to be all through again
-    kept: { { number } },                -- the wall's blocks taken out: x, y, z, id
-}
 
 type Arrival = {
     player: number, at: number,                     -- ticks since it began
@@ -88,8 +83,9 @@ type Arrival = {
     phase: "arrive" | "wait" | "down" | "talk" | "up" | "leave" | "grab" | "carry",
     since: number, from: { number }?, to: { number }?, out: number,
     talking: boolean,
-    wall: Wall?,                                      -- in the backrooms: through a wall
+    hall: boolean,                                    -- in the backrooms' great hall
     pfrom: { number }?, carried: boolean,             -- the player, as she carries them off
+    away: number,                                     -- the tick they were put at the way out
     even: boolean,                                    -- her goodbye to them is said
 }
 local arrivals: { [number]: Arrival } = {}   -- by the player it is for
@@ -120,18 +116,8 @@ local function thing(model: number, x: number, y: number, z: number, yaw: number
     return id
 end
 
--- The wall as it was, in a cloud of dust.
-local function mend(a: Arrival)
-    local w = a.wall
-    if w == nil or #w.kept == 0 then return end
-    for _, k in w.kept do core.set_block(k[1], k[2], k[3], k[4]) end
-    w.kept = {}
-    for h = 0, 4, 2 do core.net.send(0, string.format("dust\t%.2f\t%.2f\t%.2f", a.c[1], w.floor + h, a.c[3])) end
-end
-
 local function finish(a: Arrival)
     arrivals[a.player] = nil
-    mend(a)
     if a.sibilo ~= 0 then core.sound_loop_stop(a.sibilo) end
     if a.urlo ~= 0 then core.sound_loop_stop(a.urlo) end
     core.net.send(0, "stop\t" .. a.breach)
@@ -139,97 +125,36 @@ local function finish(a: Arrival)
     core.net.send(0, "rope_off")
     Talk.stop(a.player)
     if a.shot then core.net.send(a.player, "eye") end
+    if a.hall then core.net.send(a.player, "sight\t0") end
     if a.vela then core.mob_ride(a.vela, 0); core.mob_remove(a.vela) end
     if a.rig then core.ecs.kill(a.rig) end
     if a.ship then core.ecs.kill(a.ship) end
 end
 
--- In the backrooms: the wall ahead of the player, along x or z, WALL_NEAR to
--- WALL_FAR nodes off and as high as the room; the breach on its face, her bow
--- to come through it at them.
-local function begin_wall(player: number): boolean
-    local x, y, z = core.player_pos(player)
-    local lx, _, lz = core.player_look(player)
-    if x == nil or y == nil or z == nil or lx == nil or lz == nil then return false end
-    local dx, dz = 0, 0
-    if math.abs(lx) > math.abs(lz) then dx = if lx > 0 then 1 else -1 else dz = if lz > 0 then 1 else -1 end
-    local f = math.floor(y + 0.01)
-    local cx, cz = math.floor(x), math.floor(z)
-    local function solid(bx: number, by: number, bz: number): boolean
-        return core.node_solid(core.get_block(bx, by, bz))
-    end
-    for i = 1, WALL_FAR do
-        local bx, bz = cx + dx * i, cz + dz * i
-        -- Under a room's ceiling all the way, not in a hall open to the level above:
-        -- her bowsprit goes up into it.
-        if not solid(bx, f + 1, bz) and not solid(bx, f + 5, bz) then return false end
-        if solid(bx, f + 1, bz) then
-            if i < WALL_NEAR or not (solid(bx, f, bz) and solid(bx, f + 2, bz) and solid(bx, f + 3, bz)) then
-                return false
-            end
-            for l = -3, 3 do   -- a wall as wide as her bow, not a pillar
-                if not solid(bx + (if dx == 0 then l else 0), f + 2, bz + (if dz == 0 then l else 0)) then return false end
-            end
-            -- The face towards the player, their line through its middle.
-            local c = {
-                if dx ~= 0 then bx + (if dx < 0 then 1 else 0) else cx + 0.5,
-                f + 2.5,
-                if dz ~= 0 then bz + (if dz < 0 then 1 else 0) else cz + 0.5,
-            }
-            local away = math.abs(if dx ~= 0 then c[1] - x else c[3] - z)
-            local into = math.clamp(away - 5, 1.5, 4)   -- the bow's tip into the room
-            local ux, uz = -dx, -dz
-            local old = arrivals[player]
-            if old then finish(old) end
-            breaches += 1
-            local yaw = yaw_of(ux, uz)
-            local a: Arrival = {
-                player = player, at = 0, c = c, u = { ux, uz },
-                x = c[1] - ux * (TIP + SPRIT), y = f - SINK, z = c[3] - uz * (TIP + SPRIT), yaw = yaw,
-                yaw0 = yaw, yaw1 = yaw, speed = T.WALL_SPEED,
-                sibilo = core.sound_loop("incontro_vela:vela_sibilo", c[1], c[2], c[3], RANGE, 0.02),
-                urlo = 0, hush = 0, loud = 1, breach = breaches, shot = false,
-                phase = "arrive", since = 0, out = 0, talking = false, carried = false, even = false,
-                wall = {
-                    dx = dx, dz = dz, cell = { bx, bz }, floor = f,
-                    stop = { c[1] + ux * (into - TIP), c[3] + uz * (into - TIP) },
-                    gone = into + SPRIT + 1, kept = {},
-                },
-            }
-            core.sound_loop_pitch(a.sibilo, 0.5)
-            core.net.send(0, string.format("open\t%d\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\twall\t%.2f\t%d\t%d",
-                a.breach, c[1], c[2], c[3], c[1] + ux, c[2], c[3] + uz, T.WALL_SIZE, CUT, 40))
-            arrivals[player] = a
-            return true
-        end
-    end
-    return false
-end
-
--- The hole her bow makes: the wall's cells round the breach, kept to be put back.
-local function carve(a: Arrival)
-    local w = a.wall
-    if w == nil then return end
-    for deep = 0, 1 do
-        for l = -3, 3 do
-            for h = 0, if math.abs(l) == 3 then 3 else 4 do
-                local x = w.cell[1] + w.dx * deep + (if w.dx == 0 then l else 0)
-                local z = w.cell[2] + w.dz * deep + (if w.dz == 0 then l else 0)
-                local y = w.floor + h
-                local id = core.get_block(x, y, z)
-                if id and id ~= 0 then
-                    table.insert(w.kept, { x, y, z, id })
-                    core.set_block(x, y, z, 0)
-                end
-            end
-        end
-    end
-    for h = 0, 4, 2 do core.net.send(0, string.format("dust\t%.2f\t%.2f\t%.2f", a.c[1], w.floor + h, a.c[3])) end
+-- The whistle starts and the breach shows: its middle c, the ship to come out
+-- of it heading u (flat, one long) and to end up turned to yaw1.
+local function start(player: number, c: { number }, ux: number, uz: number, yaw1: number, hall: boolean)
+    local old = arrivals[player]
+    if old then finish(old) end
+    local yaw0 = yaw_of(ux, uz)
+    breaches += 1
+    local a: Arrival = {
+        player = player, at = 0, c = c, u = { ux, uz },
+        x = c[1] - ux * LENGTH, y = c[2] - MIDDLE, z = c[3] - uz * LENGTH, yaw = yaw0,
+        yaw0 = yaw0, yaw1 = yaw1, speed = T.SPEED,
+        sibilo = core.sound_loop("incontro_vela:vela_sibilo", c[1], c[2], c[3], RANGE, 0.02),
+        urlo = 0, hush = 0, loud = 1, breach = breaches, shot = false,
+        phase = "arrive", since = 0, out = 0, talking = false, hall = hall, carried = false, away = 0, even = false,
+    }
+    core.sound_loop_pitch(a.sibilo, 0.5)
+    local open = string.format("open\t%d\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f", a.breach, c[1], c[2], c[3], c[1] + ux, c[2], c[3] + uz)
+    -- In the hall, as big as its ceiling lets it be, and the ship cut as far round.
+    if hall then open ..= string.format("\thall\t%d\t%d", HALL_SIZE, HALL_SIZE) end
+    core.net.send(0, open)
+    arrivals[player] = a
 end
 
 local function begin(player: number): boolean
-    local old = arrivals[player]
-    if old then finish(old) end
     local x, y, z = core.player_pos(player)
     local lx, _, lz = core.player_look(player)
     if x == nil or y == nil or z == nil or lx == nil or lz == nil then return false end
@@ -243,41 +168,54 @@ local function begin(player: number): boolean
     ux, uz = ux / ul, uz / ul
     -- Side on to the player at the end: turned towards their right, as she was going.
     local yaw0 = yaw_of(ux, uz)
-    local yaw1 = yaw0 + wrap(yaw_of(rx, rz) - yaw0) * TURN
-    breaches += 1
-    local a: Arrival = {
-        player = player, at = 0, c = c, u = { ux, uz },
-        x = c[1] - ux * LENGTH, y = c[2] - MIDDLE, z = c[3] - uz * LENGTH, yaw = yaw0,
-        yaw0 = yaw0, yaw1 = yaw1, speed = T.SPEED,
-        sibilo = core.sound_loop("incontro_vela:vela_sibilo", c[1], c[2], c[3], RANGE, 0.02),
-        urlo = 0, hush = 0, loud = 1, breach = breaches, shot = false,
-        phase = "arrive", since = 0, out = 0, talking = false, carried = false, even = false,
-    }
-    core.sound_loop_pitch(a.sibilo, 0.5)
-    core.net.send(0, string.format("open\t%d\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f", a.breach, c[1], c[2], c[3], c[1] + ux, c[2], c[3] + uz))
-    arrivals[player] = a
+    start(player, c, ux, uz, yaw0 + wrap(yaw_of(rx, rz) - yaw0) * TURN, false)
     return true
+end
+
+-- In the backrooms' great hall: the breach at the end of it away from the
+-- player, down the middle; she comes out along it and stops beside them, her
+-- right side (her rope's) turned a little to them.
+local function begin_hall(player: number): boolean
+    local x, _, z = core.player_pos(player)
+    if x == nil or z == nil then return false end
+    local mx, mz = (Hall.X1 + Hall.X2) / 2 + 0.5, (Hall.Z1 + Hall.Z2) / 2
+    local uz = if z > mz then 1 else -1
+    local cz = if uz > 0 then Hall.Z1 + 1 + HALL_IN else Hall.Z2 - HALL_IN
+    local c = { mx, Hall.FLOOR + 1 + HALL_KEEL + MIDDLE, cz }
+    local yaw0 = yaw_of(0, uz)
+    local right = (x - c[1]) * math.cos(yaw0) + (z - c[3]) * math.sin(yaw0)
+    start(player, c, 0, uz, yaw0 + (if right > 0 then -HALL_TURN else HALL_TURN), true)
+    return true
+end
+
+-- Vela up on the rail at the stern. On a thing her place is turned round too.
+local function aboard(a: Arrival, id: number)
+    if a.ship == nil then return end
+    if a.hall then
+        core.mob_ride(id, a.ship :: number, -STERN[1], STERN[2], -STERN[3])
+    else
+        core.mob_ride(id, a.ship :: number, STERN[1], STERN[2], STERN[3])
+    end
 end
 
 -- Out of the breach: the ship, with Vela at her stern, screaming still.
 local function come_through(a: Arrival)
     -- A thing's model is drawn facing the other way from a machine's at the
-    -- same yaw: through a wall she is a thing, turned round to come bow first.
-    local turn = if a.wall then math.pi else 0
+    -- same yaw: in the hall she is a thing, turned round to come bow first.
+    local turn = if a.hall then math.pi else 0
     local ship, rig = thing(HULL, a.x, a.y, a.z, a.yaw + turn), thing(RIG, a.x, a.y, a.z, a.yaw + turn)
     a.ship, a.rig = ship, rig
     if ship == 0 or rig == 0 then return end
-    -- Through a wall she is no machine: one would hit the wall and the floor
-    -- she is stuck in. The mod moves her as a thing (sail_wall).
-    if not a.wall then
+    -- In the hall she is no machine: one would hit its wall, which her stern is
+    -- still beyond as she comes out. The mod moves her as a thing (sail).
+    if not a.hall then
         core.craft.make(ship, "rotor", 20000, 3.1, 2, 10, 0.1, 18, 0.5)
         core.craft.mount(rig, ship, 0, 0, 0)
     end
-    local at = if a.wall then BOW else STERN
-    local id = core.spawn_mob("vela:vela", a.x, a.y + at[2], a.z)
+    local id = core.spawn_mob("vela:vela", a.x, a.y + STERN[2], a.z)
     if id == 0 then return end
     a.vela = id
-    if a.wall then core.mob_ride(id, ship, -at[1], at[2], -at[3]) else core.mob_ride(id, ship, at[1], at[2], at[3]) end
+    aboard(a, id)
     core.mob_act(id, "point", "incontro_vela:sabre")
     local face = F.new(id, "vela")
     a.face = face
@@ -286,7 +224,8 @@ local function come_through(a: Arrival)
     core.mob_wear(id, 2, core.model_id("vela:mouth_open"))
     face.mouth = "open"
     core.play_sound("incontro_vela:vela_squarcio", a.c[1], a.c[2], a.c[3])
-    carve(a)
+    -- In the hall the breach's light fills it, all the way up to her.
+    if a.hall then core.net.send(a.player, string.format("sight\t%.2f\t%.1f", HALL_SIGHT, 2)) end
 end
 
 -- A place on the ship in the world's: to her right, up from the keel, ahead.
@@ -311,7 +250,8 @@ local function screaming(a: Arrival)
         return
     end
     core.sound_loop_gain(a.urlo, a.loud * math.clamp((a.hush - a.at) / CUT_SHORT, 0, 1))
-    if a.vela then
+    -- Once she has carried the player off, it rings on round them, not her.
+    if a.vela and a.away == 0 then
         local vx, vy, vz = core.mob_pos(a.vela)
         if vx then core.sound_loop_move(a.urlo, vx, vy + 1.6, vz) end
     end
@@ -320,52 +260,7 @@ end
 -- Where her keel is this tick. Arriving: at her speed along her heading,
 -- slowing and turning to a stop. Then bobbing on the air while Vela is down;
 -- going: off ahead, faster and faster, into the breach she tears there.
--- Through the wall: her bow comes on at speed and stops dead, stuck; the crash
--- cuts her scream short. Carrying the player off: back the way she came.
-local function sail_wall(a: Arrival, w: Wall, dt: number)
-    local ux, uz = a.u[1], a.u[2]
-    if a.phase == "arrive" then
-        local left = (w.stop[1] - a.x) * ux + (w.stop[2] - a.z) * uz
-        local step = T.WALL_SPEED * dt
-        if left <= step then
-            a.x, a.z, a.speed = w.stop[1], w.stop[2], 0
-            a.phase, a.since = "wait", a.at
-            core.net.send(0, string.format("dust\t%.2f\t%.2f\t%.2f", a.c[1] + ux * 3, w.floor, a.c[3] + uz * 3))
-            core.play_sound("vela:peg", a.c[1] + ux * 3, w.floor, a.c[3] + uz * 3)
-            if a.sibilo ~= 0 then core.sound_loop_stop(a.sibilo); a.sibilo = 0 end
-            a.hush = math.min(a.hush, a.at + CUT_SHORT)
-            if a.face then
-                a.face.mouth = ""
-                F.feel(a.face, "happy", 0)
-            end
-        else
-            a.x += ux * step
-            a.z += uz * step
-            a.speed = T.WALL_SPEED
-        end
-    elseif a.phase == "carry" then
-        local t = (a.at - a.since) / 20
-        a.speed = -math.clamp(3 * (t - T.CARRY_AWAY), 0, T.WALL_SPEED)
-        a.x += ux * a.speed * dt
-        a.z += uz * a.speed * dt
-    else
-        a.speed = 0
-    end
-    for _, id in { a.ship, a.rig } do
-        if id then
-            core.ecs.set(id, "x", a.x)
-            core.ecs.set(id, "y", a.y)
-            core.ecs.set(id, "z", a.z)
-        end
-    end
-end
-
 local function sail(a: Arrival, s: number, dt: number)
-    local w = a.wall
-    if w then
-        sail_wall(a, w, dt)
-        return
-    end
     local out = s - T.TEAR
     local speed, rise = T.SPEED, 0
     if a.phase == "arrive" then
@@ -384,7 +279,19 @@ local function sail(a: Arrival, s: number, dt: number)
     a.x += math.sin(a.yaw) * speed * dt
     a.z -= math.cos(a.yaw) * speed * dt
     a.y += rise * dt
-    if a.ship then core.craft.place(a.ship, a.x, a.y, a.z, a.yaw, speed) end
+    if a.ship == nil then return end
+    if a.hall then
+        for _, id in { a.ship, a.rig } do
+            if id then
+                core.ecs.set(id, "x", a.x)
+                core.ecs.set(id, "y", a.y)
+                core.ecs.set(id, "z", a.z)
+                core.ecs.set(id, "yaw", a.yaw + math.pi)
+            end
+        end
+    else
+        core.craft.place(a.ship, a.x, a.y, a.z, a.yaw, speed)
+    end
 end
 
 -- The height of a floor with room to stand, within four nodes of `y`.
@@ -407,15 +314,12 @@ local function swing(a: Arrival, k: number)
     if f == nil or t == nil or a.vela == nil then return end
     k = ease(k)
     local cx, cy, cz = (f[1] + t[1]) / 2, math.min(f[2], t[2]) + 0.3, (f[3] + t[3]) / 2
-    local w = a.wall
-    if w then cy = math.min(math.max(f[2], t[2]) + 0.6, w.floor + 3.0) end   -- a jump, under the ceiling
     local u = 1 - k
     local x = u * u * f[1] + 2 * u * k * cx + k * k * t[1]
     local y = u * u * f[2] + 2 * u * k * cy + k * k * t[2]
     local z = u * u * f[3] + 2 * u * k * cz + k * k * t[3]
     core.mob_place(a.vela, x, y, z)
     core.mob_face(a.vela, x + (t[1] - f[1]), z + (t[3] - f[3]))
-    if w then return end
     local yx, yy, yz = on_ship(a, YARD[1], YARD[2], YARD[3])
     core.net.send(0, string.format("rope\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f", yx, yy, yz, x, y + 1.9, z))
 end
@@ -429,14 +333,7 @@ local function go_down(a: Arrival)
     if px == nil or py == nil or pz == nil or vx == nil or vy == nil or vz == nil then return end
     local dx, dz = a.x - px, a.z - pz
     local l = math.max(math.sqrt(dx * dx + dz * dz), 0.01)
-    local near = if a.wall then 2.5 else DOWN_AT
-    local lx, lz = px + dx / l * near, pz + dz / l * near
-    if a.wall then   -- towards the bow, not her keel's middle back in the wall
-        local bx, _, bz = on_ship(a, 0, 0, TIP)
-        dx, dz = bx - px, bz - pz
-        l = math.max(math.sqrt(dx * dx + dz * dz), 0.01)
-        lx, lz = px + dx / l * near, pz + dz / l * near
-    end
+    local lx, lz = px + dx / l * DOWN_AT, pz + dz / l * DOWN_AT
     local ly = floor_at(lx, py, lz) or py
     core.mob_ride(a.vela :: number, 0)
     a.from, a.to = { vx, vy, vz }, { lx, ly, lz }
@@ -454,7 +351,7 @@ local function go_up(a: Arrival)
     a.phase, a.since = "up", a.at
 end
 
--- In the backrooms: she takes hold of the player, her cutlass pointing at the breach.
+-- In the hall: she takes hold of the player, her cutlass pointing at the breach.
 local function grab(a: Arrival)
     if a.phase ~= "talk" or a.vela == nil then return end
     local vx, vy, vz = core.mob_pos(a.vela)
@@ -478,8 +375,8 @@ local function hold(a: Arrival)
 end
 
 -- Carried off: her scream, the world white round them, the player at the way
--- out by the portal home; the ship backs off through the wall, the breach
--- shuts and the wall mends. `t`: seconds since they were both on the bow.
+-- out by the portal home; Vela back aboard, as far as anybody saw, and the
+-- ship away (leave). `t`: seconds since she took hold of them.
 local function carry(a: Arrival, t: number)
     if t >= T.CARRY_SCREAM and a.urlo == 0 and a.carried and a.vela then
         local vx, vy, vz = core.mob_pos(a.vela)
@@ -502,39 +399,34 @@ local function carry(a: Arrival, t: number)
         if t >= T.CARRY_AWAY then
             a.carried = false
             core.player_place(a.player, HOME[1], HOME[2], HOME[3], 0, -0.1, -1)
-            -- And Vela with them no more: back aboard, as far as anybody saw.
-            if a.vela then core.mob_remove(a.vela); a.vela = nil; a.face = nil end
+            a.away = a.at
+            core.net.send(a.player, "sight\t0")
             -- What is left of the scream rings on round them, under what she says.
             if a.urlo ~= 0 then
                 core.sound_loop_move(a.urlo, HOME[1], HOME[2] + 1.6, HOME[3])
                 a.loud = 0.35
             end
+            -- And Vela back at the stern, her cutlass out ahead: the ship goes,
+            -- the breach she leaves by showing at once.
+            if a.vela then
+                aboard(a, a.vela)
+                core.mob_act(a.vela, "point", "incontro_vela:sabre")
+            end
+            a.phase, a.since = "leave", a.at - math.floor((T.OUT_OPEN - 0.5) * 20)
         else
             hold(a)
         end
     end
-    -- Her goodbye, once their own screen has them there: said at once, it was
-    -- heard from where they had been, too far off.
-    if not a.carried and not a.even and t >= T.CARRY_EVEN then
-        a.even = true
-        local v, even = V[langs[a.player] or "it"], "Siamo pari. Quella è la tua porta."
-        core.notice(a.player, "Vela: " .. (v.words[even] or even))
-        if v.lines[even] then core.play_sound(v.lines[even].sound, HOME[1], HOME[2] + 1.6, HOME[3]) end
-    end
-    local w = a.wall
-    if w and a.ship then
-        local back = (w.stop[1] - a.x) * a.u[1] + (w.stop[2] - a.z) * a.u[2]
-        if back >= w.gone or t >= T.CARRY_GONE then
-            if a.vela then core.mob_ride(a.vela, 0); core.mob_remove(a.vela); a.vela = nil; a.face = nil end
-            if a.rig then core.ecs.kill(a.rig); a.rig = nil end
-            core.ecs.kill(a.ship)
-            a.ship = nil
-            core.net.send(0, "shut\t" .. a.breach)
-            mend(a)
-            a.since = a.at - math.floor(T.CARRY_GONE * 20)   -- from here, the breach's last two seconds
-        end
-    end
-    if a.ship == nil and t >= T.CARRY_GONE + 2.5 then finish(a) end
+end
+
+-- Her goodbye, once their own screen has them at the way out: said at once, it
+-- was heard from where they had been, too far off.
+local function goodbye(a: Arrival)
+    if a.away == 0 or a.even or (a.at - a.away) / 20 < T.CARRY_EVEN - T.CARRY_AWAY then return end
+    a.even = true
+    local v, even = V[langs[a.player] or "it"], "Siamo pari. Quella è la tua porta."
+    core.notice(a.player, "Vela: " .. (v.words[even] or even))
+    if v.lines[even] then core.play_sound(v.lines[even].sound, HOME[1], HOME[2] + 1.6, HOME[3]) end
 end
 
 -- The scene: her cutlass put away, and her statuette given, when the lines say so.
@@ -547,7 +439,7 @@ local function give(s: Talk.Scene)
 end
 local scene = require("@self/scene")
 local STEPS: { Talk.Step } = scene(sheathe, give)
-local STEPS_WALL: { Talk.Step } = scene(sheathe, give, true)
+local STEPS_HALL: { Talk.Step } = scene(sheathe, give, true)
 
 local function talk(a: Arrival)
     local face = a.face
@@ -558,16 +450,19 @@ local function talk(a: Arrival)
     }
     a.talking = true
     local player = a.player
-    Talk.start(player, actors, if a.wall then STEPS_WALL else STEPS, function()
+    Talk.start(player, actors, if a.hall then STEPS_HALL else STEPS, function()
         if arrivals[player] ~= a then return end
-        if a.wall then grab(a) else go_up(a) end
+        if a.hall then grab(a) else go_up(a) end
     end, v.words)
 end
 
 -- Away: she screams again from the stern, a breach tears open ahead and the
 -- ship sails into it, faster and faster. `t`: seconds since she was back aboard.
 local function leave(a: Arrival, t: number)
-    if t >= T.OUT_SCREAM and a.urlo == 0 and t < T.OUT_GONE and a.vela then
+    goodbye(a)
+    -- Out of the hall she goes as she came in the sky, but with no scream: hers
+    -- rings on round the player still.
+    if t >= T.OUT_SCREAM and a.urlo == 0 and t < T.OUT_GONE and a.vela and not a.hall then
         local vx, vy, vz = core.mob_pos(a.vela)
         scream(a, "vela_urlo_via", vx or a.x, (vy or a.y) + 1.6, vz or a.z)
         core.mob_wear(a.vela, 2, core.model_id("vela:mouth_open"))
@@ -583,7 +478,9 @@ local function leave(a: Arrival, t: number)
         breaches += 1
         a.out = breaches
         a.c = { cx, cy, cz }
-        core.net.send(0, string.format("open\t%d\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\tout", a.out, cx, cy, cz, cx + fx, cy, cz + fz))
+        local open = string.format("open\t%d\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\tout", a.out, cx, cy, cz, cx + fx, cy, cz + fz)
+        if a.hall then open ..= string.format("\t%d\t%d\t200", HALL_SIZE, HALL_SIZE) end
+        core.net.send(0, open)
     end
     if t >= T.OUT_FLASH and t - 1 / 20 < T.OUT_FLASH then
         core.play_sound("incontro_vela:vela_squarcio", a.c[1], a.c[2], a.c[3])
@@ -627,33 +524,40 @@ end
 
 local function play(player: number)
     if backrooms() then
-        if begin_wall(player) then
-            core.notice(player, "Un sibilo, dietro il muro. Sempre più forte...")
+        local x, y, z = core.player_pos(player)
+        if x and y and z and Hall.inside(x, y, z) and begin_hall(player) then
+            core.notice(player, "Un sibilo, in fondo al salone. Sempre più forte...")
         else
-            core.notice(player, "Guarda un muro tra 7 e 14 passi: è lì che arriva.")
+            core.notice(player, string.format("Arriva nel salone di Level 0: x da %d a %d, z da %d a %d.",
+                Hall.X1, Hall.X2, Hall.Z1, Hall.Z2))
         end
     elseif begin(player) then
         core.notice(player, "Un sibilo, lontano. Sempre più forte...")
     end
 end
 
--- In the backrooms, by itself: the first time a player is lost on Level 0
--- (its rooms' floors at 20, air from 21 to 25) for LOST_FOR seconds, as soon as
--- they look at a wall at the right distance. Once a player, by their name.
-local lost: { [number]: number } = {}
+-- In the backrooms: the great hall built, a slice a tick; and by itself, the
+-- first time a player has been in it for HALL_FOR seconds. Once a player, by
+-- their name.
+local inside: { [number]: number } = {}
 local ticks = 0
-local function lost_tick()
+local function hall_tick()
+    if not backrooms() then return end
+    Hall.tick()
     ticks += 1
-    if ticks % 10 ~= 0 or not backrooms() then return end
+    if ticks % 10 ~= 0 or not Hall.ready() then return end
     for _, p in core.players() do
-        local _, y = core.player_pos(p)
+        local x, y, z = core.player_pos(p)
         local key = "visto:" .. core.player_name(p)
-        if arrivals[p] or y == nil or y < 21 or y >= 26 or core.storage_get(key) ~= "" then continue end
-        lost[p] = (lost[p] or 0) + 0.5
-        if lost[p] >= LOST_FOR and begin_wall(p) then
+        if arrivals[p] or x == nil or y == nil or z == nil or not Hall.inside(x, y, z) or core.storage_get(key) ~= "" then
+            inside[p] = nil
+            continue
+        end
+        inside[p] = (inside[p] or 0) + 0.5
+        if inside[p] >= HALL_FOR and begin_hall(p) then
             core.storage_set(key, "1")
-            lost[p] = nil
-            core.notice(p, "Un sibilo, dietro il muro. Sempre più forte...")
+            inside[p] = nil
+            core.notice(p, "Un sibilo, in fondo al salone. Sempre più forte...")
         end
     end
 end
@@ -677,7 +581,7 @@ core.event.on("core:tick", function(ev)
     end
     F.tick(faces)
     Talk.tick()
-    lost_tick()
+    hall_tick()
     for _, a in table.clone(arrivals) do
         local s = a.at / 20
         a.at += 1
@@ -685,12 +589,12 @@ core.event.on("core:tick", function(ev)
             finish(a)
             continue
         end
-        if a.phase == "arrive" or (a.phase == "wait" and not a.wall) then sound(a, s) end
+        if a.phase == "arrive" or a.phase == "wait" then sound(a, s) end
         screaming(a)
         if s >= T.TEAR and a.ship == nil then come_through(a) end
         if a.ship then sail(a, s, dt) end
         -- Close on her as the stern comes through: where she is, how fast the ship goes and which way.
-        if a.vela and not a.wall and s >= T.SHOT_FROM and s < T.SHOT_TO then
+        if a.vela and s >= T.SHOT_FROM and s < T.SHOT_TO then
             local vx, vy, vz = core.mob_pos(a.vela)
             if vx and vy and vz then
                 a.shot = true
@@ -702,15 +606,14 @@ core.event.on("core:tick", function(ev)
             core.net.send(a.player, "eye")
         end
         local since = (a.at - a.since) / 20
-        local jump = if a.wall then T.WALL_JUMP else T.SWING
-        if a.phase == "arrive" and not a.wall and s >= T.TEAR + T.CRUISE + T.BRAKE then
+        if a.phase == "arrive" and s >= T.TEAR + T.CRUISE + T.BRAKE then
             a.phase, a.since = "wait", a.at
             if a.face then F.feel(a.face, "happy", 0) end   -- there: a grin
-        elseif a.phase == "wait" and since >= (if a.wall then T.WALL_WAIT else T.WAIT) then
+        elseif a.phase == "wait" and since >= T.WAIT then
             go_down(a)
         elseif a.phase == "down" then
-            swing(a, since / jump)
-            if since >= jump and a.vela and a.to then
+            swing(a, since / T.SWING)
+            if since >= T.SWING and a.vela and a.to then
                 -- Down, with a thump of her wooden leg, in a cloud of dust; the cutlass still out.
                 local t = a.to
                 core.net.send(0, "rope_off")
@@ -726,11 +629,11 @@ core.event.on("core:tick", function(ev)
             if px and vx and math.sqrt((px - vx) ^ 2 + (py - vy) ^ 2 + (pz - vz) ^ 2) <= NEAR then
                 talk(a)
             elseif a.at - a.since > TALK_FOR then
-                if a.wall then grab(a) else go_up(a) end
+                if a.hall then grab(a) else go_up(a) end
             end
         elseif a.phase == "grab" then
             hold(a)
-            if since >= jump then a.phase, a.since = "carry", a.at end
+            if since >= T.GRAB then a.phase, a.since = "carry", a.at end
         elseif a.phase == "carry" then
             carry(a, since)
         elseif a.phase == "up" then
@@ -738,7 +641,7 @@ core.event.on("core:tick", function(ev)
             swing(a, since / T.SWING)
             if since >= T.SWING and a.vela and a.ship then
                 core.net.send(0, "rope_off")
-                core.mob_ride(a.vela, a.ship, STERN[1], STERN[2], STERN[3])
+                aboard(a, a.vela)
                 a.phase, a.since = "leave", a.at
             end
         elseif a.phase == "leave" then

@@ -2,13 +2,13 @@
 -- What each player sees of the breach Vela's scream tears in the sky:
 -- "open id x y z ex ey ez" from the server puts it there, its middle at x y z
 -- and facing ex ey ez, and timeline.luau says the rest. Over the mod's channel.
--- After them, "out" for the breach she leaves by, or "wall" for one on a wall
--- of the backrooms, and then its hole's size, how far round it the ship is cut
--- and how deep: a wall's stays open ("hold") until "shut id".
+-- After them, "out" for the breach she leaves by (or "hall", for one in the
+-- backrooms' great hall), and then its hole's size, how far round it the ship
+-- is cut and how deep.
 local T = require("./timeline")
 
 type Breach = { x: number, y: number, z: number, ex: number, ey: number, ez: number, age: number, out: boolean,
-                size: number, hold: boolean }
+                size: number }
 local breaches: { [string]: Breach } = {}
 local R, G, B = T.COLOUR[1], T.COLOUR[2], T.COLOUR[3]
 
@@ -27,6 +27,12 @@ local puffs: { Puff } = {}
 local flash: { x: number, y: number, z: number, age: number }? = nil
 local FLASH_FOR = 1.6
 
+-- The breach's light filling the backrooms' great hall ("sight amount
+-- seconds"): the player sees in its dark at least this much (core.night_sight),
+-- got to over that many seconds. Her ship and Vela hang in mid-air there, out
+-- of reach of its lamps.
+local sight, sight_to, sight_rate = 0, 0, 0
+
 local SIDE, AHEAD, UP, AIM = 3.4, 2.0, 0.9, 1.25   -- metres from her feet; AIM: the height looked at
 
 core.event.on("core:net_message", function(ev)
@@ -40,12 +46,10 @@ core.event.on("core:net_message", function(ev)
     elseif w[1] == "flash" and #w >= 4 then
         flash = { x = tonumber(w[2]) or 0, y = tonumber(w[3]) or 0, z = tonumber(w[4]) or 0, age = 0 }
         return
-    elseif w[1] == "shut" then
-        local b = breaches[w[2] or ""]
-        if b then
-            b.hold = false
-            b.age = math.max(b.age, T.SHUT_FROM)
-        end
+    elseif w[1] == "sight" then
+        sight_to = math.clamp(tonumber(w[2]) or 0, 0, 1)
+        local secs = tonumber(w[3] or "") or 0
+        sight_rate = if secs > 0 then math.abs(sight_to - sight) / secs else math.huge
         return
     elseif w[1] == "dust" and #w >= 4 then
         local x, y, z = tonumber(w[2]) or 0, tonumber(w[3]) or 0, tonumber(w[4]) or 0
@@ -69,7 +73,7 @@ core.event.on("core:net_message", function(ev)
         breaches[w[2]] = {
             x = tonumber(w[3]) or 0, y = tonumber(w[4]) or 0, z = tonumber(w[5]) or 0,
             ex = tonumber(w[6]) or 0, ey = tonumber(w[7]) or 0, ez = tonumber(w[8]) or 0, age = 0, out = w[9] == "out",
-            size = tonumber(w[10] or "") or T.SIZE, hold = w[9] == "wall",
+            size = tonumber(w[10] or "") or T.SIZE,
         }
         -- The ship is cut where it passes: not yet out of the other world, or
         -- already in it. Coming out, that is behind the breach; going, beyond it.
@@ -86,6 +90,11 @@ core.event.on("core:net_message", function(ev)
 end)
 
 core.event.on("core:tick", function(ev)
+    if sight ~= sight_to then
+        local step = sight_rate * ev.dt
+        sight = if math.abs(sight_to - sight) <= step then sight_to else sight + math.sign(sight_to - sight) * step
+        core.night_sight(sight)
+    end
     local s = shot
     if s then
         s.x += s.vx * ev.dt
@@ -114,7 +123,6 @@ core.event.on("core:tick", function(ev)
     end
     for id, b in breaches do
         b.age += ev.dt
-        if b.hold then b.age = math.min(b.age, T.TEAR + 2.5) end   -- open while the ship is stuck in it
         if b.age > (if b.out then T.OUT_SHUT - T.OUT_OPEN else T.SHUT_TO) + 0.5 then
             breaches[id] = nil
             core.render.slice(tonumber(id) or 0)
@@ -152,14 +160,8 @@ core.render.pass("incontro_vela:fx", 40, function()
         local open = math.clamp((t - 0.12) / 0.2, 0, 1) * (1 - math.clamp((t - 0.8) / 0.15, 0, 1))
         local glimpse = math.clamp(t / 0.14, 0, 1) * 0.35
         local burst = math.exp(-((b.age - tear) / 0.35) ^ 2)
-        -- On a wall, held open round the bow stuck in it: the vortex is drawn over
-        -- what is in front of it too, so it fades once the bow is through, and
-        -- shows again as it shuts, the ship gone.
-        local seen = if b.hold then 1 - math.clamp((b.age - tear - 0.8) / 0.7, 0, 1) else 1
-        if seen > 0.01 then
-            core.render.fx("glow", b.x, b.y, b.z, b.size * 2.2, R, G, B, math.floor(255 * seen * math.min(glimpse + 0.5 * open, 1)), 0)
-            core.render.fx("breach", b.x, b.y, b.z, b.size, R, G, B, math.floor(255 * seen), t, b.ex, b.ey, b.ez)
-        end
+        core.render.fx("glow", b.x, b.y, b.z, b.size * 2.2, R, G, B, math.floor(255 * math.min(glimpse + 0.5 * open, 1)), 0)
+        core.render.fx("breach", b.x, b.y, b.z, b.size, R, G, B, 255, t, b.ex, b.ey, b.ez)
         if burst > 0.01 then
             core.render.fx("glow", b.x, b.y, b.z, b.size * 1.5, 230, 255, 250, math.floor(190 * burst), 0)
         end
