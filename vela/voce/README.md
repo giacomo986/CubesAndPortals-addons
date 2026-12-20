@@ -63,3 +63,13 @@ Senza cartella scrive nel gioco. Se cambiano le durate (`TAKES`), cambiare anche
 
 Il server non sa in che lingua gioca il giocatore: parte l'italiano, `/incontro_vela en` (o `it`, `pt`) cambia voce e testo.
 Se a una lingua manca una battuta si sente quella inglese, e se manca anche quella il mormorio.
+
+## Cosa è stato provato (2026-12-20)
+
+Tutte le 69 tracce hanno passato il confronto dei fonemi. Distanza media: italiano 8,9%, inglese 6,9%, portoghese 14,8%.
+Da riascoltare, perché sono le meno sicure: 18 in italiano, 18 in inglese, 17 e 22 in portoghese.
+
+Nel gioco sono state registrate la scena nel cielo nelle tre lingue e quella nelle backrooms in italiano, scegliendo sempre la prima risposta. Restano da sentire nel gioco:
+
+- 4 e 5 ("Non sono io."), 6 e 19 (come si chiama), 7 e 14 (il giocatore tace), 13 ("Posso aiutarti?");
+- 20-23 (backrooms) in inglese e portoghese.

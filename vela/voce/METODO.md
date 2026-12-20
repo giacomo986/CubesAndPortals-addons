@@ -56,6 +56,22 @@ Una richiesta è un POST JSON a `/v1/audio/speech` e restituisce un wav:
 3. Scarta con le misure: altezza mediana, parole al secondo, energia tra 2 e 5 kHz (asprezza), parole capite. Poi **sceglie Giacomo a orecchio**.
 4. Salva il campione in `campioni/<nome>_s<seed>.wav`, e descrizione e seed in `campioni.json`.
 
+Per generare un campione (qui la voce di Vela, seed 2), con il server acceso, dalla cartella degli add-on:
+
+```bash
+python3 - <<'FINE'
+import json, urllib.request
+v = json.load(open("vela/voce/campioni.json"))["vela"]
+corpo = {"model": "design", "input": v["text"], "instruct": v["voices"]["notte"], "language": "it", "seed": 2, "response_format": "wav"}
+r = urllib.request.Request("http://127.0.0.1:8791/v1/audio/speech", json.dumps(corpo).encode(), {"Content-Type": "application/json"})
+open("/tmp/vela_notte_s2.wav", "wb").write(urllib.request.urlopen(r).read())
+FINE
+```
+
+**I campioni scelti vanno conservati: il seed non basta a rifarli.** Lo stesso comando dà lo stesso file da un avvio del server all'altro,
+ma riprovato il 2026-12-20 ha dato una ripresa diversa da `vela_notte_s2.wav`, registrata il giorno prima con stessa frase, descrizione e seed:
+uguale all'inizio, poi un'altra lettura, di 16,2 secondi invece di 14,1. Il motivo non è stato trovato. Vale anche per le battute.
+
 Una descrizione che funziona dice: età e mestiere, registro (contralto, baritono...), timbro, ritmo, umore, lingua madre e accento, "natural, not theatrical".
 
 Cosa abbiamo imparato:
@@ -144,6 +160,12 @@ Una battuta nuova: aggiungila in fondo a `battute.json` nelle tre lingue, aggiun
 I numeri sono le posizioni in `battute.json`: inserirne una in mezzo sposta tutte le altre.
 
 Ogni ripresa viene tagliata ai silenzi e portata a -18 LUFS, mono, 44,1 kHz, ogg.
+
+### Provare nel gioco
+
+`/incontro_vela` fa partire la scena. Le battute cambiano con la risposta scelta, con il silenzio e con il luogo (cielo o backrooms):
+per sentirle tutte bisogna rifarla più volte. Dopo aver rigenerato la battuta 01 in italiano, copiala su `vela/vela_talk.ogg`
+e aggiorna i tick in `vela/init.luau` (`F.talk`).
 
 ### Nomi dei file
 
