@@ -1,19 +1,15 @@
 # La voce di Vela (Qwen3-TTS, 2026-12-19)
 
 Tutte le battute di `incontro_vela/scene.luau` in italiano, inglese e portoghese, con la stessa voce.
+Qui ci sono le scelte fatte per Vela. **Come si fa, dall'installazione a un personaggio nuovo: `METODO.md`.**
 
 - `battute.json`: i testi nelle tre lingue (la chiave è il testo italiano, com'è scritto in `scene.luau`) e le risposte del giocatore.
 - `campioni.json`: le descrizioni date a VoiceDesign, la frase del campione, i seed provati.
 - `campioni/`: i campioni tenuti, `urlo.wav`, `urlo_grave.wav`, `mormorio.wav`.
-- `make_voce.py`: battute -> `incontro_vela/vela_incontro_NN_<it|en|pt>.ogg`, `presa.json` (seed, durata, cosa ha sentito whisper) e `incontro_vela/voices.luau`.
+- `pronuncia.json`: la pronuncia attesa di ogni battuta, fonema per fonema.
+- `fonemi.py`: ascolta una ripresa e la confronta con la pronuncia attesa.
+- `make_voce.py`: battute -> `incontro_vela/vela_incontro_NN_<it|en|pt>.ogg`, `presa.json` (seed, durata, distanza dalla pronuncia, fonemi sentiti) e `incontro_vela/voices.luau`.
 - `make_urlo.py`: `campioni/urlo.wav` e `urlo_grave.wav` -> `incontro_vela/vela_urlo.ogg`, `vela_urlo_via.ogg`, `vela_urlo_muro.ogg`.
-
-## Modelli e server
-
-GPU AMD RX 5700, Vulkan. Modelli in `~/Modelli/audio/`: Qwen3-TTS-12Hz-1.7B VoiceDesign Q8_0 e Base Q8_0.
-Il server è lo stesso delle voci di Pepe e Bruno:
-
-    ~/.unsloth/audio.cpp/audiocpp_server --config ~/dev/CubesAndPortals-extra/sound/voci-qwen3tts/ricette/server.json
 
 ## La voce scelta: `notte`, seed 2
 
@@ -28,7 +24,14 @@ Dolce, profonda e suadente, come l'ha chiesta Giacomo. Scelta sulle misure, non 
 
 Whisper ne capisce ogni parola. Le altre due dolci: `vela_miele_s2` (164 Hz), `vela_velluto_s2` (163 Hz).
 Le prime tre, più ruvide: `vela_salmastra_s2`, `vela_bronzo_s3`, `vela_capitana_s2`.
-Per cambiarla: `VOICE` in `make_voce.py`, poi rilanciarlo; rifà solo le battute con la voce vecchia.
+Per cambiarla: `VOICES` in `make_voce.py`, poi rilanciarlo; rifà solo le battute con la voce vecchia.
+
+Le battute sono di tipo "C", scelto da Giacomo il 2026-12-19 dopo averne sentiti cinque: un solo campione italiano per le tre lingue,
+più riprese per battuta, la migliore scelta con i fonemi. Vela tiene quindi un po' di accento italiano in inglese e portoghese.
+Per averla madrelingua ci sono già `campioni/vela_notte_en_s4.wav` e `vela_notte_pt_s5.wav` (tipo "A"): si mettono in `VOICES`.
+
+Le battute con un testo guida, cioè detto alla voce diversamente da come si legge sullo schermo, sono in `battute.json` sotto `guida`:
+14 ("eh?" spariva), 18 e 22 ("tàppati" usciva "tappàti").
 
 Ogni battuta è clonata con Base (`voice_ref` = il campione, `reference_text` = la sua frase). Il seed di ognuna è in `presa.json`.
 Se cambia la durata di una battuta il gioco la segue da `voices.luau`; `vela/vela_talk.ogg` è la battuta 01 in italiano,

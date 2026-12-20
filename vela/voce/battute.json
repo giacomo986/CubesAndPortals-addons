@@ -13,15 +13,15 @@
   {"it": "La nave porta il loro nome. E io do la caccia alle sentinelle, mondo dopo mondo.", "en": "The ship bears their name. And I hunt the sentinels, world after world.", "pt": "O navio leva o nome deles. E eu caço as sentinelas, mundo após mundo."},
   {"it": "Le bestie che fanno la guardia ai pezzi del mondo. Conosco i loro nidi.", "en": "The beasts that guard the pieces of the world. I know where they nest.", "pt": "As feras que guardam os pedaços do mundo. Eu conheço os ninhos delas."},
   {"it": "Sei tu che hai bisogno di aiuto. Si vede da qui.", "en": "You're the one who needs help. I can see it from here.", "pt": "É você que precisa de ajuda. Dá para ver daqui."},
-  {"it": "Non sei di molte parole, eh?", "en": "Not one for talking, are you?", "pt": "Você não é de muitas palavras, hein?"},
+  {"it": "Non sei di molte parole, eh?", "en": "Not one for talking, are you?", "pt": "Você não é de muitas palavras, hein?", "guida": {"it": "Non sei di molte parole... eh?"}},
   {"it": "La Morsalto va dove i portali non arrivano. Isole staccate, pezzi persi tra un mondo e l'altro.", "en": "The Morsalto goes where the portals don't reach. Islands cut loose, pieces lost between one world and the next.", "pt": "A Morsalto vai aonde os portais não chegam. Ilhas soltas, pedaços perdidos entre um mundo e outro."},
   {"it": "Tieni. Quando ti serve un passaggio, chiamala.", "en": "Here. When you need a ride, call her.", "pt": "Tome. Quando precisar de uma carona, é só chamar."},
   {"it": "Ti devo la vita. Non lo dimentico.", "en": "I owe you my life. I won't forget it.", "pt": "Eu te devo a vida. Não vou esquecer."},
-  {"it": "E adesso tappati le orecchie.", "en": "And now, cover your ears.", "pt": "E agora, tampe os ouvidos."},
+  {"it": "E adesso tappati le orecchie.", "en": "And now, cover your ears.", "pt": "E agora, tampe os ouvidos.", "guida": {"it": "E adesso, tàppati le orécchie."}},
   {"it": "Capitana Vela Morsalto. E quella nel muro è la Morsalto.", "en": "Captain Vela Morsalto. And that one in the wall is the Morsalto.", "pt": "Capitã Vela Morsalto. E aquela na parede é a Morsalto."},
   {"it": "Ti devo la vita. E i debiti, io, li pago subito.", "en": "I owe you my life. And I pay my debts at once.", "pt": "Eu te devo a vida. E as minhas dívidas, eu pago na hora."},
   {"it": "Questo posto ti mangia vivo. Ti porto fuori.", "en": "This place will eat you alive. I'm getting you out.", "pt": "Este lugar te devora vivo. Vou te tirar daqui."},
-  {"it": "Tieniti forte. E tappati le orecchie.", "en": "Hold on tight. And cover your ears.", "pt": "Segure firme. E tampe os ouvidos."},
+  {"it": "Tieniti forte. E tappati le orecchie.", "en": "Hold on tight. And cover your ears.", "pt": "Segure firme. E tampe os ouvidos.", "guida": {"it": "Tièniti forte. E tàppati le orecchie."}},
   {"it": "Siamo pari. Quella è la tua porta.", "en": "We're even. That's your door.", "pt": "Estamos quites. Aquela é a sua porta."}
  ],
  "risposte": [

@@ -17,5 +17,39 @@
    "miele": "A mature woman with a low, dark, honeyed voice, smooth and tender. She speaks softly and slowly, intimate and persuasive, with a half smile, letting the words linger. Deep chest resonance, soft attacks, no harshness at all. Calm, sure of herself, a captain people follow gladly. Native Italian, realistic, not theatrical.",
    "notte": "A woman in her forties speaking at night in a low murmur: deep alto, smoky but gentle, warm and enveloping, slightly breathy, slow rhythm with soft pauses. Seductive, kind, protective, with calm command. Native Italian speaker, natural."
   }
+ },
+ "vela_en": {
+  "text": "The ship has been still for three days. The wind is turning north, and before evening we'll be flying again. Check the ropes, then come to the stern: I'll show you the route.",
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "voices": {
+   "notte_en": "A woman in her forties speaking at night in a low murmur: deep alto, smoky but gentle, warm and enveloping, slightly breathy, slow rhythm with soft pauses. Seductive, kind, protective, with calm command. Native English speaker with a neutral, standard English accent and clear diction, no foreign accent. Natural."
+  }
+ },
+ "vela_pt": {
+  "text": "O navio está parado há três dias. O vento está virando para o norte, e antes do anoitecer estaremos voando de novo. Confira as cordas, depois venha até a popa: vou te mostrar a rota.",
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "voices": {
+   "notte_pt": "A Brazilian woman from São Paulo in her forties, speaking Brazilian Portuguese with a clear Brazilian accent, open vowels. Low murmur at night: deep alto, smoky but gentle, warm and enveloping, slightly breathy, slow rhythm with soft pauses. Seductive, kind, protective, with calm command."
+  }
  }
 }
