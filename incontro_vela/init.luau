@@ -188,22 +188,14 @@ local function begin_hall(player: number): boolean
     return true
 end
 
--- Vela up on the rail at the stern. On a thing her place is turned round too.
+-- Vela up on the rail at the stern.
 local function aboard(a: Arrival, id: number)
-    if a.ship == nil then return end
-    if a.hall then
-        core.mob_ride(id, a.ship :: number, -STERN[1], STERN[2], -STERN[3])
-    else
-        core.mob_ride(id, a.ship :: number, STERN[1], STERN[2], STERN[3])
-    end
+    if a.ship then core.mob_ride(id, a.ship :: number, STERN[1], STERN[2], STERN[3]) end
 end
 
 -- Out of the breach: the ship, with Vela at her stern, screaming still.
 local function come_through(a: Arrival)
-    -- A thing's model is drawn facing the other way from a machine's at the
-    -- same yaw: in the hall she is a thing, turned round to come bow first.
-    local turn = if a.hall then math.pi else 0
-    local ship, rig = thing(HULL, a.x, a.y, a.z, a.yaw + turn), thing(RIG, a.x, a.y, a.z, a.yaw + turn)
+    local ship, rig = thing(HULL, a.x, a.y, a.z, a.yaw), thing(RIG, a.x, a.y, a.z, a.yaw)
     a.ship, a.rig = ship, rig
     if ship == 0 or rig == 0 then return end
     -- In the hall she is no machine: one would hit its wall, which her stern is
@@ -286,7 +278,7 @@ local function sail(a: Arrival, s: number, dt: number)
                 core.ecs.set(id, "x", a.x)
                 core.ecs.set(id, "y", a.y)
                 core.ecs.set(id, "z", a.z)
-                core.ecs.set(id, "yaw", a.yaw + math.pi)
+                core.ecs.set(id, "yaw", a.yaw)
             end
         end
     else
