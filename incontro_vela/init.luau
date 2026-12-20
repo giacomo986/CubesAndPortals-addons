@@ -55,6 +55,11 @@ local MURMUR = 33                        -- ticks vela_mormorio.ogg lasts: for a
 local URLO: { [string]: number } = { vela_urlo = 272, vela_urlo_via = 222, vela_urlo_muro = 102 }
 local CUT_SHORT = 14
 local NEAR = 6                           -- nodes: near enough to talk
+-- Her guns, once she is there and until the player is away: what fights
+-- within this many nodes of the player (in the hall, inside it), one shot
+-- each, one shot every this many ticks.
+local GUN_RANGE = 40
+local GUN_EVERY = 24
 -- In the backrooms' great hall: the breach this far in from its far wall, as
 -- big as fits under its ceiling; her keel this high over its floor (her masts
 -- clear its ceiling by five), turning this much side on to the player; the
@@ -86,6 +91,7 @@ type Arrival = {
     hall: boolean,                                    -- in the backrooms' great hall
     pfrom: { number }?, carried: boolean,             -- the player, as she carries them off
     away: number,                                     -- the tick they were put at the way out
+    gun: number,                                      -- the tick her guns may fire again
     even: boolean,                                    -- her goodbye to them is said
 }
 local arrivals: { [number]: Arrival } = {}   -- by the player it is for
@@ -144,7 +150,7 @@ local function start(player: number, c: { number }, ux: number, uz: number, yaw1
         yaw0 = yaw0, yaw1 = yaw1, speed = T.SPEED,
         sibilo = core.sound_loop("incontro_vela:vela_sibilo", c[1], c[2], c[3], RANGE, 0.02),
         urlo = 0, hush = 0, loud = 1, breach = breaches, shot = false,
-        phase = "arrive", since = 0, out = 0, talking = false, hall = hall, carried = false, away = 0, even = false,
+        phase = "arrive", since = 0, out = 0, talking = false, hall = hall, carried = false, away = 0, gun = 0, even = false,
     }
     core.sound_loop_pitch(a.sibilo, 0.5)
     local open = string.format("open\t%d\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f", a.breach, c[1], c[2], c[3], c[1] + ux, c[2], c[3] + uz)
@@ -283,6 +289,30 @@ local function sail(a: Arrival, s: number, dt: number)
         end
     else
         core.craft.place(a.ship, a.x, a.y, a.z, a.yaw, speed)
+    end
+end
+
+-- Her guns: the creature that fights nearest the player, if there is one, by
+-- the gunport on the side towards it, as near abreast of it as her guns go.
+-- Crystal powder: one shot kills (fx.luau draws it, make_sounds.py's bang).
+local function guns(a: Arrival)
+    if a.ship == nil or a.away ~= 0 or a.at < a.gun then return end
+    local px, py, pz = core.player_pos(a.player)
+    if px == nil or py == nil or pz == nil then return end
+    for _, id in core.mob_ids(px, py, pz, GUN_RANGE) do
+        if id == a.vela then continue end
+        local mx, my, mz = core.mob_pos(id)
+        if mx == nil or my == nil or mz == nil then continue end
+        if a.hall and not (mx > Hall.X1 and mx < Hall.X2 and mz > Hall.Z1 and mz < Hall.Z2) then continue end
+        local sn, c = math.sin(a.yaw), math.cos(a.yaw)
+        local dx, dz = mx - a.x, mz - a.z
+        local side = if dx * c + dz * sn >= 0 then 3.1 else -3.1
+        local gx, gy, gz = on_ship(a, side, 3.2, math.clamp(dx * sn - dz * c, -7, 7))
+        core.net.send(0, string.format("cannon\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f", gx, gy, gz, mx, my + 0.9, mz))
+        core.play_sound("incontro_vela:vela_cannonata", gx, gy, gz)
+        core.mob_hurt(id, 1000, gx, gz)
+        a.gun = a.at + GUN_EVERY
+        return
     end
 end
 
@@ -598,6 +628,7 @@ core.event.on("core:tick", function(ev)
             core.net.send(a.player, "eye")
         end
         local since = (a.at - a.since) / 20
+        if a.phase ~= "arrive" and a.phase ~= "leave" then guns(a) end
         if a.phase == "arrive" and s >= T.TEAR + T.CRUISE + T.BRAKE then
             a.phase, a.since = "wait", a.at
             if a.face then F.feel(a.face, "happy", 0) end   -- there: a grin

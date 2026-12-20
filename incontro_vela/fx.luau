@@ -33,6 +33,12 @@ local FLASH_FOR = 1.6
 -- of reach of its lamps.
 local sight, sight_to, sight_rate = 0, 0, 0
 
+-- The Morsalto's guns ("cannon x y z x2 y2 z2": from a gunport to what it
+-- hits): crystal powder, the flash blue, the ball a streak, smoke both ends.
+type Bang = { x: number, y: number, z: number, x2: number, y2: number, z2: number, age: number }
+local bangs: { Bang } = {}
+local FLY, BANG_FOR = 0.22, 1.1   -- seconds the ball takes, and the whole of it
+
 local SIDE, AHEAD, UP, AIM = 3.4, 2.0, 0.9, 1.25   -- metres from her feet; AIM: the height looked at
 
 core.event.on("core:net_message", function(ev)
@@ -50,6 +56,11 @@ core.event.on("core:net_message", function(ev)
         sight_to = math.clamp(tonumber(w[2]) or 0, 0, 1)
         local secs = tonumber(w[3] or "") or 0
         sight_rate = if secs > 0 then math.abs(sight_to - sight) / secs else math.huge
+        return
+    elseif w[1] == "cannon" and #w >= 7 then
+        local n = {}
+        for i = 2, 7 do n[i - 1] = tonumber(w[i]) or 0 end
+        table.insert(bangs, { x = n[1], y = n[2], z = n[3], x2 = n[4], y2 = n[5], z2 = n[6], age = 0 })
         return
     elseif w[1] == "dust" and #w >= 4 then
         local x, y, z = tonumber(w[2]) or 0, tonumber(w[3]) or 0, tonumber(w[4]) or 0
@@ -108,6 +119,19 @@ core.event.on("core:tick", function(ev)
         local pitch = math.clamp(math.deg(math.asin(-ly / far)), 10, 89)
         core.fixed_view(s.x, s.y + AIM, s.z, far, yaw, pitch, 45, 0)
     end
+    for i = #bangs, 1, -1 do
+        local b = bangs[i]
+        local was = b.age
+        b.age += ev.dt
+        if was < FLY and b.age >= FLY then   -- where it lands, a burst of smoke
+            for n = 1, 8 do
+                local a = n / 8 * math.pi * 2
+                table.insert(puffs, { x = b.x2, y = b.y2 - 0.8, z = b.z2, dx = math.cos(a) * 2.2, dz = math.sin(a) * 2.2,
+                                      size = 0.4 + math.random() * 0.3, age = 0, life = 0.7 + math.random() * 0.5 })
+            end
+        end
+        if b.age >= BANG_FOR then table.remove(bangs, i) end
+    end
     for i = #puffs, 1, -1 do
         local p = puffs[i]
         p.age += ev.dt
@@ -144,6 +168,22 @@ core.render.pass("incontro_vela:fx", 40, function()
     for _, p in puffs do
         local k = p.age / p.life
         core.render.fx("smoke", p.x, p.y, p.z, p.size * (1 + k * 1.5), 150, 140, 120, 200, k)
+    end
+    for _, b in bangs do
+        local k = b.age
+        if k < 0.3 then   -- the muzzle: blue, and gone
+            core.render.fx("glow", b.x, b.y, b.z, 2.6, 110, 190, 255, math.floor(255 * (1 - k / 0.3)), 0)
+        end
+        core.render.fx("smoke", b.x, b.y, b.z, 0.8 + k * 1.6, 170, 175, 190, math.floor(200 * (1 - k / BANG_FOR)), k / BANG_FOR)
+        if k < FLY then
+            local q = k / FLY
+            local x, y, z = b.x + (b.x2 - b.x) * q, b.y + (b.y2 - b.y) * q, b.z + (b.z2 - b.z) * q
+            core.render.fx("glow", x, y, z, 0.9, 200, 235, 255, 255, 0)
+            core.render.box(x, y, z, 0.22, 0.22, 0.22, 30, 30, 34, 255)
+        elseif k < FLY + 0.5 then
+            local q = (k - FLY) / 0.5
+            core.render.fx("glow", b.x2, b.y2, b.z2, 1.5 + 2.5 * q, 120, 200, 255, math.floor(255 * (1 - q)), 0)
+        end
     end
     local f = flash
     if f then   -- up fast, held, and off

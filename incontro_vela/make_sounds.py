@@ -8,6 +8,8 @@
 # Vela's scream, which the whistle turns into, is her own voice: vela/voce/make_urlo.py.
 # vela_squarcio: the world torn open at the top of the scream, once: a crack, a
 #   deep blow and the air rushing through.
+# vela_cannonata: one of the Morsalto's guns, crystal powder (crew.luau: "il
+#   botto e' blu"): a hard crack, a short deep thud, a glassy ring, and smoke.
 # The loop is periodic by construction (every frequency a whole number of
 # cycles in it); what noise there is is folded over its own end.
 import math
@@ -91,6 +93,27 @@ def squarcio(rng):
     return out
 
 
+def cannonata(rng):
+    secs = 1.6
+    n = int(secs * RATE)
+    crack = band_noise(n, 1500, 12000, rng)
+    smoke = band_noise(n, 120, 1800, rng)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        f = 48 + 90 * math.exp(-t * 14)                   # the charge going off, low
+        phase += TAU * f / RATE
+        thud = math.sin(phase) * math.exp(-t * 4.5) * min(t / 0.003, 1)
+        snap = crack[i] * math.exp(-t * 28)
+        ring = sum(math.sin(TAU * h * t) for h in (1870, 2810, 3990)) / 3 * math.exp(-t * 5) * 0.18
+        rumble = smoke[i] * math.exp(-t * 2.2) * min(t / 0.04, 1) * 0.45
+        out.append(1.0 * thud + 0.7 * snap + ring + rumble)
+    for i in range(int(0.05 * RATE)):
+        out[n - 1 - i] *= i / (0.05 * RATE)
+    return out
+
+
 def write(samples, name, peak_at=0.89):
     peak = max(abs(v) for v in samples) or 1
     data = b"".join(struct.pack("<h", int(v / peak * peak_at * 32767)) for v in samples)
@@ -108,5 +131,11 @@ def write(samples, name, peak_at=0.89):
 
 
 if __name__ == "__main__":
-    write(sibilo(random.Random(1)), "vela_sibilo", 0.7)
-    write(squarcio(random.Random(3)), "vela_squarcio")
+    import sys
+    only = set(sys.argv[1:])   # names to make; none: all of them
+    if not only or "vela_sibilo" in only:
+        write(sibilo(random.Random(1)), "vela_sibilo", 0.7)
+    if not only or "vela_squarcio" in only:
+        write(squarcio(random.Random(3)), "vela_squarcio")
+    if not only or "vela_cannonata" in only:
+        write(cannonata(random.Random(5)), "vela_cannonata")
