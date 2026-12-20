@@ -18,6 +18,10 @@ F.borrow("pepe", { "angry", "scared" })
 F.borrow("bruno", { "scared", "angry" })
 core.register_item("incontro:bomb", 1)   -- in Pepe's hand: make_bomb.py
 core.register_model("incontro:bomb_held", "bomb_held.gltf")
+local SOOT: { number } = {}   -- make_soot.py: from just after the bang to almost clean
+for n = 1, 6 do SOOT[n] = core.register_model(`incontro:pepe_soot_{n}`, `pepe_soot_{n}.gltf`) end
+local ON_SOOT = 3             -- core.mob_wear's slot: the face has 1 and 2
+local FADES = 10 * 20         -- ticks each look of the soot stays: gone a minute after the bang
 
 local FROM, TO, APART = 11, 3.6, 0.75   -- nodes: where they appear, where they stop, each to his side
 local NEAR = 5.5                       -- nodes: they begin to talk no farther than this
@@ -194,15 +198,49 @@ local function go(player: number)
     if ax and bx then p.rift = rift_open((ax + bx) / 2, math.min(ay, by) + RIFT, (az + bz) / 2) end
 end
 
-local STEPS = require("@self/scene")(function(s)
-    local x, y, z = core.mob_pos(s.actors.pepe.id)
-    local px, _, pz = core.player_pos(s.player)
-    if x == nil or px == nil then return end
-    local d = math.max(math.sqrt((px - x) ^ 2 + (pz - z) ^ 2), 0.01)
-    x, y, z = x + (px - x) / d * 0.4, y + 0.6, z + (pz - z) / d * 0.4   -- at his hands
-    tell("puff", x, y, z)
-    core.play_sound("incontro:puff", x, y, z)
-end)
+-- The bomb Pepe puts down in the scene, by the player it is played to: where it lies, lit.
+local bombs: { [number]: { number } } = {}
+local STEPS = require("@self/scene")({
+    -- Down on his heels, the bomb still in his hand.
+    kneel = function(s)
+        core.mob_act(s.actors.pepe.id, "crouch_idle", "incontro:bomb")
+    end,
+    -- On the ground before him, between him and the player: fx.luau draws it and its fuse.
+    put = function(s)
+        local pepe = s.actors.pepe.id
+        core.mob_act(pepe, "crouch_idle")
+        local x, y, z = core.mob_pos(pepe)
+        local px, _, pz = core.player_pos(s.player)
+        if x == nil or px == nil then return end
+        local d = math.max(math.sqrt((px - x) ^ 2 + (pz - z) ^ 2), 0.01)
+        x, z = x + (px - x) / d * 0.45, z + (pz - z) / d * 0.45
+        bombs[s.player] = { x, y, z }
+        tell("bomb", x, y, z)
+    end,
+    stand = function(s)
+        core.mob_act(s.actors.pepe.id, "")
+    end,
+    -- It goes off where it lies, and Pepe, too near, is left a little black (make_soot.py).
+    boom = function(s)
+        local pepe = s.actors.pepe.id
+        local b = bombs[s.player]
+        bombs[s.player] = nil
+        if b == nil then
+            local px, py, pz = core.mob_pos(pepe)
+            if px == nil then return end
+            b = { px, py, pz }
+        end
+        local x, y, z = b[1], b[2], b[3]
+        tell("boom", x, y + 0.25, z)
+        core.play_sound("incontro:puff", x, y + 0.25, z)
+        core.mob_act(pepe, "")
+        for n = 1, #SOOT + 1 do   -- it fades, a look every ten seconds, and is gone
+            after((n - 1) * FADES, function()
+                if core.mob_pos(pepe) then core.mob_wear(pepe, ON_SOOT, SOOT[n] or 0) end
+            end)
+        end
+    end,
+})
 
 core.command("incontro", "-- the first meeting with Pepe and Bruno", "admin")
 core.event.on("core:command", function(ev)

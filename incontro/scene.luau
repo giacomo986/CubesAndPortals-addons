@@ -4,12 +4,17 @@
 -- Pepe is sure he is the one who broke the world, and says it without saying it.
 local T = require("./talk")
 
--- Three full stops, never the one sign: the game's letters have none. `puff` is init.luau's, the bomb that fails in Pepe's hand.
-return function(puff: (T.Scene) -> ()): { T.Step }
+-- Three full stops, never the one sign: the game's letters have none. `act` is init.luau's: Pepe
+-- crouches with his bomb (kneel), puts it down lit (put), stands up (stand) and it goes off (boom),
+-- leaving him a little black (2026-12-19).
+return function(act: { [string]: (T.Scene) -> () }): { T.Step }
     return {
         { who = "bruno", to = "pepe", look = "scared", say = "Ti farai male, Pepe." },
         { who = "pepe", to = "bruno", look = "happy", say = "Questa volta no!" },
-        { who = "pepe", to = "bruno", look = "scared", wait = 30, run = puff },
+        { who = "pepe", look = "happy", wait = 22, run = act.kneel },
+        { who = "pepe", look = "happy", wait = 12, run = act.put },
+        { who = "pepe", to = "bruno", look = "happy", wait = 36, run = act.stand },
+        { who = "pepe", to = "bruno", look = "scared", wait = 30, run = act.boom },
         { who = "pepe", to = "bruno", look = "angry", say = "...Quasi." },
         { who = "bruno", to = "pepe", look = "sad", say = "Quasi. Di nuovo." },
         { who = "pepe", look = "scared", say = "Ehi! C'è qualcuno. Da quanto sei lì?" },

@@ -1,10 +1,11 @@
 --!strict
 -- What is seen, on each player's machine, of a bomb that fails ("puff x y z"),
+-- of Pepe's bomb put down lit ("bomb x y z", where it lies) and going off ("boom x y z"),
 -- of somebody stepping into a rift ("portal x y z") and of the rifts Pepe and
 -- Bruno come and go through: "rift_open id x y z size" tears one open, upright,
 -- `size` half its height, and "rift_close id" shuts it. Over the mod's channel.
 type Puff = { x: number, y: number, z: number, dx: number, dz: number, rise: number, size: number, grey: number, age: number, life: number }
-type Flash = { x: number, y: number, z: number, kind: "puff" | "portal" | "open" | "shut", size: number, age: number, life: number }
+type Flash = { x: number, y: number, z: number, kind: "puff" | "portal" | "open" | "shut" | "boom", size: number, age: number, life: number }
 -- `age` seconds since it was torn open; `shut` seconds since it began to close, or nil.
 type Rift = { x: number, y: number, z: number, size: number, age: number, shut: number? }
 -- A mote of light the rift draws in, spiralling: from `far` away at `turn`, `up` over its middle.
@@ -15,11 +16,15 @@ local LONGEST = 30                  -- seconds a rift stays if its close never c
 local R, G, B = 110, 200, 255       -- Bruno's portals: his colour
 
 local puffs: { Puff } = {}
+local bombs: { { x: number, y: number, z: number, age: number } } = {}
+local BOMB = core.model_id("incontro:bomb_held")
+local BOMB_UP, FUSE_UP = 0.28, 0.44  -- metres: the held model's fist above the ground with the ball on it, its fuse's end
+local BOMB_LIFE = 10                 -- seconds one lies there if its boom never comes
 local flashes: { Flash } = {}
 local rifts: { [string]: Rift } = {}
 local motes: { Mote } = {}
 
-local function flash(x: number, y: number, z: number, kind: "puff" | "portal" | "open" | "shut", size: number, life: number)
+local function flash(x: number, y: number, z: number, kind: "puff" | "portal" | "open" | "shut" | "boom", size: number, life: number)
     table.insert(flashes, { x = x, y = y, z = z, kind = kind, size = size, age = 0, life = life })
 end
 
@@ -46,9 +51,19 @@ core.event.on("core:net_message", function(ev)
         rifts[w[2] or ""] = { x = x, y = y, z = z, size = size, age = 0 }
         return
     end
-    if what ~= "puff" and what ~= "portal" then return end
+    if what ~= "puff" and what ~= "portal" and what ~= "bomb" and what ~= "boom" then return end
     local x, y, z = tonumber(w[2]) or 0, tonumber(w[3]) or 0, tonumber(w[4]) or 0
-    if what == "portal" then
+    if what == "bomb" then
+        table.insert(bombs, { x = x, y = y, z = z, age = 0 })
+    elseif what == "boom" then   -- the one that lay there gone, a bigger bang than a puff
+        for i = #bombs, 1, -1 do
+            local b = bombs[i]
+            if (b.x - x) ^ 2 + (b.z - z) ^ 2 < 1 then table.remove(bombs, i) end
+        end
+        flash(x, y, z, "puff", 1.5, 0.45)
+        flash(x, y - 0.2, z, "boom", 1.8, 0.5)
+        smoke(x, y, z, 30, 1.4)
+    elseif what == "portal" then
         flash(x, y, z, "portal", 1, 0.6)
     else
         flash(x, y, z, "puff", 0.8, 0.35)
@@ -69,6 +84,10 @@ core.event.on("core:tick", function(ev)
         p.age += dt
         p.x, p.y, p.z = p.x + p.dx * dt, p.y + p.rise * dt, p.z + p.dz * dt
         if p.age >= p.life then table.remove(puffs, i) end
+    end
+    for i = #bombs, 1, -1 do
+        bombs[i].age += dt
+        if bombs[i].age >= BOMB_LIFE then table.remove(bombs, i) end
     end
     for i = #flashes, 1, -1 do
         flashes[i].age += dt
@@ -132,6 +151,8 @@ core.render.pass("incontro:fx", 40, function()
         elseif f.kind == "open" then
             core.render.fx("ring", f.x, f.y, f.z, f.size, R, G, B, 255, k)
             core.render.fx("sparks", f.x, f.y + f.size * 0.38, f.z, f.size * 0.6, 180, 230, 255, 255, k)
+        elseif f.kind == "boom" then   -- a shock wave along the ground
+            core.render.fx("ring", f.x, f.y, f.z, f.size, 255, 160, 70, 255, k)
         elseif f.kind == "shut" then
             core.render.fx("ring", f.x, f.y, f.z, f.size, 160, 120, 255, 255, k)
             core.render.fx("sparks", f.x, f.y + f.size * 0.55, f.z, f.size * 0.5, 220, 240, 255, 255, k)
@@ -139,6 +160,12 @@ core.render.pass("incontro:fx", 40, function()
             core.render.fx("glow", f.x, f.y, f.z, f.size, 255, 190, 90, 255, k)
             core.render.fx("sparks", f.x, f.y, f.z, f.size, 255, 170, 60, 255, k)
         end
+    end
+    for _, b in bombs do   -- lying there, its fuse spitting
+        if BOMB ~= 0 then core.render.model(BOMB, b.x, b.y + BOMB_UP, b.z, 0, 1) end
+        local t = (b.age * 4) % 1
+        core.render.fx("sparks", b.x, b.y + FUSE_UP, b.z, 0.12, 255, 200, 90, 255, t)
+        core.render.fx("glow", b.x, b.y + FUSE_UP, b.z, 0.18 + 0.05 * math.sin(b.age * 23), 255, 170, 60, 200, 0)
     end
     for _, p in puffs do
         local k = p.age / p.life
