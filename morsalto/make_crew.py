@@ -12,7 +12,7 @@
 #   nostromo   Bartolo, the boatswain: broad, grey-bearded, a red knitted cap.
 #   vedetta    Nina, the lookout: freckles, red hair in a bun, goggles on her brow.
 #   cannoniere Ferro, the gunner: tall and lean, a leather apron, a brass lens on one eye.
-#   mozzo      Tappo, the ship's boy: small, barefoot, a red bandana, a mop.
+#   mozzo      Tappo, the ship's boy: small, barefoot, a sea-green bandana, a mop.
 import os
 import sys
 
@@ -260,7 +260,7 @@ def mozzo():
         "hair": "3a2a20", "hair_dark": "2a1e17", "hair_light": "4d392b", "tip": "3a2a20",
         "shirt": "e6e1d6", "shirt_dark": "cfc8b8", "patch": "8fa3b8", "stitch": "4d4630",
         "shorts": "7a5a3c", "shorts_dark": "62472f", "rope": "b39a6b",
-        "bandana": "c23a2e", "bandana_dark": "a02e24", "dot": "f2ece0",
+        "bandana": "2f8a86", "bandana_dark": "236c69", "dot": "f2ece0",
         "wood": "9a7144", "wood_dark": "74522f", "mop": "b9b2a2", "mop_dark": "8f887a", "sole": "cf9477",
     })
     w = 1.0
