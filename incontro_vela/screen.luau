@@ -68,7 +68,7 @@ core.event.on("core:input", function(ev)
     end
 end)
 
-core.hud.pass("talk:lines", 200, function()
+core.hud.pass("incontro_vela:lines", 200, function()   -- not incontro's name: both may be loaded
     if not open then return end
     local wide = 1.3 / math.max(core.hud.aspect(), 0.1)   -- the box's, as a fraction of the screen's width
     -- The answers alone, or who speaks and the lines.
