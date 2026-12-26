@@ -250,6 +250,17 @@ core.event.on("core:command", function(ev)
 end)
 core.event.on("core:net_message", function(ev) T.heard(ev.player, ev.text) end)
 
+-- Somebody close by has them, or is about to: they meet them there, together, and not a second pair of them after.
+local function with_others(player: number): boolean
+    local x, _, z = core.player_pos(player)
+    if x == nil then return false end
+    for q in pairs_of do
+        local qx, _, qz = core.player_pos(q)
+        if q ~= player and qx and (qx - x) ^ 2 + (qz - z) ^ 2 < 24 * 24 then return true end
+    end
+    return false
+end
+
 -- Those who have not met them yet, here long enough.
 local HOME = core.room() == "" or core.room() == "sandbox"
 local function wait_for_them()
@@ -260,7 +271,7 @@ local function wait_for_them()
         local t = here[player] or if core.storage_get(met(player)) == "" then 0 else -1
         if t >= 0 and pairs_of[player] == nil then
             t += 1
-            if t >= AFTER and not call(player) then t = AFTER - AGAIN end
+            if t >= AFTER and (with_others(player) or not call(player)) then t = AFTER - AGAIN end
         end
         still[player] = t
     end
@@ -332,11 +343,12 @@ core.event.on("core:tick", function()
             local dx, dz, far = apart(player, p)
             if far <= NEAR and not going then
                 p.state = "talking"
-                T.start(player, p.actors, STEPS, function()
-                    -- Met, to the end or left halfway; not by who went out of the game.
-                    if core.player_pos(player) then
-                        core.storage_set(met(player), "1")
-                        here[player] = -1
+                T.start(player, p.actors, STEPS, function(s, whole)
+                    -- Met, to the end or left halfway; not by who went out of the game. By those who heard it with them, if to the end.
+                    for _, q in T.with(s) do
+                        if core.player_pos(q) == nil or q ~= player and not whole then continue end
+                        core.storage_set(met(q), "1")
+                        here[q] = -1
                     end
                     go(player)
                 end)

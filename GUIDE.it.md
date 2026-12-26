@@ -461,6 +461,8 @@ core.event.on("core:tick", function() F.tick(faces); T.tick() end)
 
 - Un passo è una battuta (`who`, `look`, `say`; `to` un altro attore, o `"away"` per guardare altrove), un `ask` con quattro
   risposte al massimo, ognuna coi passi che la seguono, un `wait` in tick, o un `run` tuo.
+- La sente anche chi è entro 9 nodi, e vede a chi tocca rispondere. Quello che la scena porta va dato a tutti loro:
+  `for _, q in T.with(scene) do core.give_item(q, ...) end`, nel `run` di un passo o alla fine; non solo al `player` per cui è partita.
 - `voice` è il mormorio che si sente mentre la battuta è detta, `beat` quanti tick dura, `up` quanto è in alto la bocca.
 - Il clic sinistro mostra tutta la battuta, poi la prossima; i tasti da 1 a 4 scelgono. Oltre 7 nodi la prossima battuta
   aspetta, oltre 24 la scena finisce; dopo un minuto senza risposta vale la prima, o, se l'`ask` ha `silent = { passi }`, si dicono quei passi e la scena va avanti. I caratteri del gioco non hanno "…": scrivi tre punti.

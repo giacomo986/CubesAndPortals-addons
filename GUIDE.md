@@ -451,6 +451,8 @@ core.event.on("core:tick", function() F.tick(faces); T.tick() end)
 
 - A step is a line (`who`, `look`, `say`; `to` another actor, or `"away"` to look aside), an `ask` of four answers
   at most, each with the steps that follow it, a `wait` in ticks, or a `run` of your own.
+- Whoever is within 9 nodes hears it too, and sees whose turn it is to answer. Give what the scene brings to all of them:
+  `for _, q in T.with(scene) do core.give_item(q, ...) end`, in a step's `run` or at the end; not to the `player` it was started for.
 - `voice` is the murmur played while a line is said, `beat` how many ticks it lasts, `up` how high the mouth is.
 - A left click shows the whole line, then the next; 1 to 4 choose. Past 7 nodes the next line waits, past 24 the scene
   ends; after a minute without an answer the first is taken, or, when the `ask` has `silent = { steps }`, those steps are played and the scene goes on. The game's letters have no "…": write three full stops.

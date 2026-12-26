@@ -455,6 +455,8 @@ core.event.on("core:tick", function() F.tick(faces); T.tick() end)
 
 - Um passo é uma fala (`who`, `look`, `say`; `to` outro ator, ou `"away"` para olhar para o lado), um `ask` com quatro
   respostas no máximo, cada uma com os passos que a seguem, um `wait` em ticks, ou um `run` seu.
+- Ouve-a também quem está a menos de 9 nós, e vê de quem é a vez de responder. O que a cena traz vai para todos:
+  `for _, q in T.with(scene) do core.give_item(q, ...) end`, no `run` de um passo ou no fim; não só para o `player` com quem começou.
 - `voice` é o murmúrio que toca enquanto a fala é dita, `beat` quantos ticks ele dura, `up` a altura da boca.
 - O clique esquerdo mostra a fala inteira, depois a próxima; as teclas de 1 a 4 escolhem. Além de 7 nós a próxima fala
   espera, além de 24 a cena acaba; depois de um minuto sem resposta vale a primeira, ou, se o `ask` tem `silent = { passos }`, esses passos são ditos e a cena continua. As letras do jogo não têm "…": escreva três pontos.

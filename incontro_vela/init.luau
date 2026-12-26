@@ -97,9 +97,21 @@ type Arrival = {
     away: number,                                     -- the tick they were put at the way out
     gun: number,                                      -- the tick her guns may fire again
     even: boolean,                                    -- her goodbye to them is said
+    with: { number },                                 -- the others who heard her out: carried off as well
 }
 local arrivals: { [number]: Arrival } = {}   -- by the player it is for
 local breaches = 0
+-- Of a player: the room keeps who has met her by their name.
+local function seen_by(player: number): string return "visto:" .. core.player_name(player) end
+-- The player, and in the hall whoever else is in it: all of them see by the breach's light.
+local function crowd(a: Arrival): { number }
+    local list = { a.player }
+    for _, q in core.players() do
+        local x, y, z = core.player_pos(q)
+        if q ~= a.player and a.hall and x and y and z and Hall.inside(x, y, z) then table.insert(list, q) end
+    end
+    return list
+end
 -- Each player's language for her voice and her words: Italian, as the scene is
 -- written, or the one said with "/incontro_vela en". The server is not told
 -- which one the game is in (the engine's TODO.md, "Story"): when it is, here.
@@ -135,7 +147,7 @@ local function finish(a: Arrival)
     core.net.send(0, "rope_off")
     Talk.stop(a.player)
     if a.shot then core.net.send(a.player, "eye") end
-    if a.hall then core.net.send(a.player, "sight\t0") end
+    if a.hall then core.net.send(0, "sight\t0") end
     if a.vela then core.mob_ride(a.vela, 0); core.mob_remove(a.vela) end
     if a.rig then core.ecs.kill(a.rig) end
     if a.ship then core.ecs.kill(a.ship) end
@@ -151,7 +163,7 @@ local function start(player: number, c: { number }, ux: number, uz: number, yaw1
     local a: Arrival = {
         player = player, at = 0, c = c, u = { ux, uz },
         x = c[1] - ux * LENGTH, y = c[2] - MIDDLE, z = c[3] - uz * LENGTH, yaw = yaw0,
-        yaw0 = yaw0, yaw1 = yaw1, speed = T.SPEED,
+        with = {}, yaw0 = yaw0, yaw1 = yaw1, speed = T.SPEED,
         sibilo = core.sound_loop("incontro_vela:vela_sibilo", c[1], c[2], c[3], RANGE, 0.02),
         urlo = 0, hush = 0, loud = 1, breach = breaches, shot = false,
         phase = "arrive", since = 0, out = 0, talking = false, hall = hall, carried = false, away = 0, gun = 0, even = false,
@@ -227,7 +239,7 @@ local function come_through(a: Arrival)
     face.mouth = "open"
     core.play_sound("incontro_vela:vela_squarcio", a.c[1], a.c[2], a.c[3])
     -- In the hall the breach's light fills it, all the way up to her.
-    if a.hall then core.net.send(a.player, string.format("sight\t%.2f\t%.1f", HALL_SIGHT, 2)) end
+    if a.hall then for _, q in crowd(a) do core.net.send(q, string.format("sight\t%.2f\t%.1f", HALL_SIGHT, 2)) end end
 end
 
 -- A place on the ship in the world's: to her right, up from the keel, ahead.
@@ -431,16 +443,22 @@ local function carry(a: Arrival, t: number)
     end
     if a.carried then
         if t >= T.CARRY_FLASH and t - 1 / 20 < T.CARRY_FLASH then
-            local px, py, pz = core.player_pos(a.player)
-            local lx, ly, lz = core.player_look(a.player)
-            if px and lx then
-                core.net.send(a.player, string.format("flash\t%.2f\t%.2f\t%.2f", px + lx * 0.6, py + 1.6 + ly * 0.6, pz + lz * 0.6))
+            for _, q in { a.player, table.unpack(a.with) } do
+                local px, py, pz = core.player_pos(q)
+                local lx, ly, lz = core.player_look(q)
+                if px and lx then
+                    core.net.send(q, string.format("flash\t%.2f\t%.2f\t%.2f", px + lx * 0.6, py + 1.6 + ly * 0.6, pz + lz * 0.6))
+                end
             end
             core.play_sound("incontro_vela:vela_squarcio", a.c[1], a.c[2], a.c[3])
         end
         if t >= T.CARRY_AWAY then
             a.carried = false
             core.player_place(a.player, HOME[1], HOME[2], HOME[3], 0, -0.1, -1)
+            for i, q in a.with do   -- beside them, one each side
+                if core.player_pos(q) then core.player_place(q, HOME[1] + (if i % 2 == 1 then 0.8 else -0.8), HOME[2], HOME[3] + (i - 1) // 2 * 0.8, 0, -0.1, -1) end
+                core.net.send(q, "sight\t0")
+            end
             a.away = a.at
             core.net.send(a.player, "sight\t0")
             -- What is left of the scream rings on round them, under what she says.
@@ -467,7 +485,7 @@ local function goodbye(a: Arrival)
     if a.away == 0 or a.even or (a.at - a.away) / 20 < T.CARRY_EVEN - T.CARRY_AWAY then return end
     a.even = true
     local v, even = V[langs[a.player] or "it"], "Siamo pari. Quella è la tua porta."
-    core.notice(a.player, "Vela: " .. (v.words[even] or even))
+    for _, q in { a.player, table.unpack(a.with) } do core.notice(q, "Vela: " .. (v.words[even] or even)) end
     if v.lines[even] then core.play_sound(v.lines[even].sound, HOME[1], HOME[2] + 1.6, HOME[3]) end
 end
 
@@ -477,7 +495,7 @@ local function sheathe(s: Talk.Scene)
     if a and a.vela then core.mob_act(a.vela, "", "") end
 end
 local function give(s: Talk.Scene)
-    core.give_item(s.player, "morsalto:statuette", 1)
+    for _, q in Talk.with(s) do core.give_item(q, "morsalto:statuette", 1) end
 end
 local scene = require("@self/scene")
 local STEPS: { Talk.Step } = scene(sheathe, give)
@@ -492,8 +510,13 @@ local function talk(a: Arrival)
     }
     a.talking = true
     local player = a.player
-    Talk.start(player, actors, if a.hall then STEPS_HALL else STEPS, function()
+    Talk.start(player, actors, if a.hall then STEPS_HALL else STEPS, function(s, whole)
         if arrivals[player] ~= a then return end
+        for _, q in Talk.with(s) do
+            if q == player or not whole then continue end
+            table.insert(a.with, q)
+            if a.hall then core.storage_set(seen_by(q), "1") end   -- met her, with them
+        end
         if a.hall then grab(a) else go_up(a) end
     end, v.words)
 end
@@ -588,9 +611,10 @@ local function hall_tick()
     Hall.tick()
     ticks += 1
     if ticks % 10 ~= 0 or not Hall.ready() then return end
+    for _, a in arrivals do if a.hall then return end end   -- she is in it: whoever comes in now meets her there
     for _, p in core.players() do
         local x, y, z = core.player_pos(p)
-        local key = "visto:" .. core.player_name(p)
+        local key = seen_by(p)
         if arrivals[p] or x == nil or y == nil or z == nil or not Hall.inside(x, y, z) or core.storage_get(key) ~= "" then
             inside[p] = nil
             continue
@@ -600,6 +624,7 @@ local function hall_tick()
             core.storage_set(key, "1")
             inside[p] = nil
             core.notice(p, "Un sibilo, in fondo al salone. Sempre più forte...")
+            return   -- one ship, for all who are in the hall
         end
     end
 end
@@ -618,7 +643,7 @@ core.event.on("core:died", function(ev)
     local a = arrivals[ev.player]
     if a == nil then return end
     finish(a)
-    if a.hall then core.storage_set("visto:" .. core.player_name(ev.player), "") end
+    if a.hall then core.storage_set(seen_by(ev.player), "") end
 end)
 -- The player's answers, and their clicks on through her lines (screen.luau).
 core.event.on("core:net_message", function(ev) Talk.heard(ev.player, ev.text) end)
